@@ -1,0 +1,32 @@
+# Global Tractor Guide launch checklist
+
+- [x] Confirm access to the GitHub project.
+- [x] Sample search demand across all launch markets.
+- [ ] Verify demand and official source coverage for the complete launch inventory.
+- [ ] Build strict Next.js application and market-aware technical data model.
+- [ ] Research and review 30 model profiles, 10 comparisons and five guides.
+- [ ] Implement and test five interactive tools.
+- [ ] Verify navigation, legal and editorial pages, SEO, and accessibility.
+- [ ] Build, lint, type-check and run automated QA.
+- [ ] Capture actual desktop and mobile screenshots.
+- [ ] Verify isolated Debian release and rollback procedure.
+- [ ] Record architecture, inventory, audits and outstanding limitations.
+- [ ] Obtain separate authorization for any live infrastructure changes.
+
+## Initial demand sample
+
+Ubersuggest, 3 December 2026. Average monthly searches for the exact query in the named market.
+
+| Query | Market | Searches | SEO difficulty |
+| --- | --- | ---: | ---: |
+| John Deere 1025R | US | 14,800 | 17 |
+| Kubota BX2380 | Canada | 720 | 12 |
+| Massey Ferguson 135 | UK | 2,400 | 19 |
+
+## Source review
+
+Kubota's US BX80 documents show different gross power figures for the BX2680 across editions. Record the edition and rating basis alongside each value, and avoid pooling variants across markets or publication dates. Case IH's Farmall brochure publishes different PTO ratings for mechanical and hydrostatic configurations. Keep each value attached to its configuration.
+
+- [Kubota US BX80 series](https://www.kubotausa.com/equipment-series/bx-series)
+- [New Holland compact manuals and resources](https://agriculture.newholland.com/en-us/nar/services-and-solutions/compact-tractor-resources)
+- [Massey Ferguson US subcompact tractor specifications](https://www.masseyferguson.com/en_us/products/tractors/sub-compact/)
