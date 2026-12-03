@@ -1,17 +1,20 @@
-# Quality audit
+# Release candidate quality audit
 
-## Preview scope
+## Test results
 
-Responsive homepage, filtered model search, 15 sourced preview model profiles, 10 comparisons, an operator manual directory, five starter guides and five interactive tools. The user-supplied reference guided layout, spacing, palette and hierarchy. Photos are genuine, separately licensed assets credited on the site. Six verified manufacturer marks are used. Three remaining manufacturers are identified by text.
+- Production Next.js build, strict TypeScript and ESLint passed.
+- Six Node tests passed, covering tool calculations, catalogue identity, supported markets, evidence references and comparison pairs.
+- Eleven Chromium tests passed. Coverage includes all five tools, invalid loan input, search and market filters, 74 internal and filtered URLs, canonical URLs, 404 handling and breadcrumb JSON-LD.
+- Chromium screenshot and layout coverage includes desktop, tablet and mobile. Axe checks passed on the homepage, horsepower calculator and a model profile at desktop and mobile sizes. This is automated spot coverage.
+- The index-enabled build ran on loopback. Robots advertised the sitemap, all 58 sitemap entries were distinct canonical production URLs, and index metadata was verified on both a static model and the dynamic UK filter.
+- The release shell script passed syntax validation. The previous revision built from the Git release archive. The staging PM2 daemon could not connect to its Unix socket in this execution environment, so Nginx, PM2 startup and rollback require a target-host rehearsal.
 
-## Automated checks
+## SEO and evidence
 
-- Production build, strict TypeScript, ESLint and four calculation tests.
-- Chromium coverage for all five tools, an invalid term, model search and manufacturer/market filters, and all linked internal route and canonical checks.
-- Responsive and automated axe checks at desktop and mobile widths on the homepage, horsepower calculator and a model profile. Tablet viewport and screenshot check included.
-- Browser screenshots are saved in docs/screenshots.
-- Shell syntax check for the release script. Nginx, PM2, TLS and rollback staging execution still pending.
+The default configuration blocks indexing and omits sitemap entries. Public indexing is gated by explicit configuration. Canonical model, comparison, guide and tool routes are included in the public sitemap. Filtered URL variants canonicalize to the model index.
 
-## Launch items
+Source records preserve the market, configuration, publication and reference location. Direct-access tests returned 403 for several KIOTI and CNH publications and 503 for the Nebraska archive from this environment, although source pages and indexed document excerpts provided evidence. Citation coverage is uneven for manuals, fluids, parts, service intervals, exact production years and serial ranges. The public site still needs an independent technical review of the selected claims.
 
-The preview blocks indexing and supplies an empty XML sitemap. Finish the published route inventory, structured data and deployment verification before enabling production indexing. No production infrastructure work was performed. Case IH and Kubota configurations remain distinct where source specifications differ. A second technical review, production legal review, source expansion and detailed manual accessibility review are pending.
+Photography is separately licensed and credited. Six manufacturer marks are displayed as identification. John Deere, KIOTI and Solis use text labels. The draft legal texts and repository issue workflow should be confirmed for public operations.
+
+No live host, DNS or proxy settings were changed.

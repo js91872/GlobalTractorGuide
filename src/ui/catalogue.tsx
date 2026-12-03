@@ -1,13 +1,8 @@
-import Link from 'next/link';
 import { sources } from '../data/catalogue';
 import type { Evidence, Quantity, TractorVariant } from '../data/schema';
 
 export const markets = { US: 'United States', CA: 'Canada', GB: 'United Kingdom' } as const;
 export function marketLabel(market: string) { return markets[market as keyof typeof markets] ?? market; }
-
-export function Breadcrumb({ section, label }: { section: string; label: string }) {
-  return <nav aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href={'/' + section}>{label}</Link></nav>;
-}
 
 export function formatEvidence(value?: Evidence<Quantity | string | number>) {
   if (!value) return 'Unavailable';
@@ -20,7 +15,7 @@ export function SpecValue({ evidence }: { evidence?: Evidence<Quantity | string 
 }
 
 export const specs: [string, (variant: TractorVariant) => Evidence<Quantity | string | number> | undefined][] = [
-  ['Engine model', (v) => v.engine?.designation], ['Engine power', (v) => v.engine?.ratedPower], ['Displacement', (v) => v.engine?.displacement],
+  ['Engine model', (v) => v.engine?.designation], ['Engine power', (v) => v.engine?.ratedPower], ['Displacement', (v) => v.engine?.displacement], ['Cylinders', (v) => v.engine?.cylinders],
   ['Emission standard', (v) => v.emissions], ['Transmission', (v) => v.transmission],
   ['PTO power', (v) => v.pto?.ratedPower], ['Rear PTO speed', (v) => v.pto?.rearSpeed], ['Mid PTO speed', (v) => v.pto?.midSpeed],
   ['Implement hydraulic flow', (v) => v.hydraulics?.implementFlow], ['Total hydraulic flow', (v) => v.hydraulics?.totalFlow], ['Hitch lift', (v) => v.hydraulics?.lift],

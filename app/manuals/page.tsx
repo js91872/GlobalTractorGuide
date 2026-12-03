@@ -5,6 +5,8 @@ import { marketLabel } from '../../src/ui/catalogue';
 
 export const metadata: Metadata = { title: 'Official tractor operator manuals', description: 'Find official operator manuals and manufacturer literature portals by tractor make and model.', alternates: { canonical: '/manuals' } };
 const portals = [
+  ['KIOTI Canada owner manual directory', 'https://www.kioti.com/ca/en/owner-manuals'],
+  ['TYM US download library', 'https://production.tym.world/en-us/parts-support/download-library'],
   ['John Deere technical publications', 'https://techpubs.deere.com/'],
   ['New Holland compact tractor resources', 'https://agriculture.newholland.com/en-us/nar/services-and-solutions/compact-tractor-resources'],
 ];

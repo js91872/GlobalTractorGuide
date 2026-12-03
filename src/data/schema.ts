@@ -29,6 +29,7 @@ export interface Quantity {
 }
 
 export interface TractorModel {
+  overview?: string;
   slug: string;
   manufacturerId: string;
   name: string;

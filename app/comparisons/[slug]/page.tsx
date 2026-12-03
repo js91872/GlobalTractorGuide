@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import { Breadcrumb } from '../../../src/ui/breadcrumb';
 import { notFound } from 'next/navigation';
 import { comparisons } from '../../../src/data/compare';
-import { Breadcrumb, marketLabel, specs, SpecValue } from '../../../src/ui/catalogue';
+import { marketLabel, specs, SpecValue } from '../../../src/ui/catalogue';
 import type { TractorModel } from '../../../src/data/schema';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -17,12 +18,13 @@ export async function generateMetadata(props: Props) {
   return { title: name(first) + ' vs ' + name(second), description: note, alternates: { canonical: '/comparisons/' + slug } };
 }
 export default async function Comparison(props: Props) {
-  const { first, second, note } = await getComparison(props);
+  const comparison = await getComparison(props);
+  const { first, second, note } = comparison;
   const choose = (model: TractorModel) => model.variants.find(({ id }) => id === 'hst') ?? model.variants[0];
   const [a, b] = [choose(first), choose(second)];
   const rows = specs.map(([label, read]) => ({ label, a: read(a), b: read(b) })).filter((row) => row.a || row.b);
   return <article className="catalogue">
-    <Breadcrumb section="comparisons" label="Comparisons" />
+    <Breadcrumb section="comparisons" label="Comparisons" title={name(first) + ' vs ' + name(second)} slug={comparison.slug} />
     <h1>{name(first)} vs {name(second)}</h1>
     <h2>What to check before choosing</h2><p>{note}</p>
     <div className="table-scroll" tabIndex={0} role="region" aria-label="Side-by-side specifications">

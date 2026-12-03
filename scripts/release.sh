@@ -13,8 +13,8 @@ flock -n 9
 restart() {
   local release="$1"
   pm2 delete "$app" >/dev/null 2>&1 || true
-  pm2 start "$release/node_modules/next/dist/bin/next" --name "$app" --cwd "$release" -- start -H 127.0.0.1 -p "$port"
-  curl --fail --silent --show-error --retry 10 --retry-connrefused --max-time 5 "http://127.0.0.1:$port/" >/dev/null
+  pm2 start "$release/node_modules/next/dist/bin/next" --name "$app" --cwd "$release" -- start -H 127.0.0.1 -p "$port" || return
+  curl --noproxy 127.0.0.1 --fail --silent --show-error --retry 10 --retry-connrefused --max-time 5 "http://127.0.0.1:$port/" >/dev/null
 }
 
 case "$action" in

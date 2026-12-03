@@ -51,3 +51,24 @@ Kubota's US BX80 documents show different gross power figures for the BX2680 acr
 - [ ] Complete 15 additional model profiles and deepen existing profiles and maintenance guides.
 - [ ] Expand Canadian and UK references and independently check ratings, variants, filters, manuals, and intervals.
 - [ ] Complete remaining logo sourcing, launch metadata, production sitemap and staging release/rollback rehearsal.
+
+## Full-site release candidate
+
+- [x] Build 31 model profiles with source references across US, Canadian and UK configurations.
+- [x] Complete ten curated comparisons, five guides, five tools and a manufacturer manual directory.
+- [x] Add breadcrumb schema, canonical URLs and a production sitemap gated by explicit indexing configuration.
+- [x] Add data integrity tests for the source catalogue and published comparisons.
+- [ ] Confirm the final technical review of service data and remaining model-specific parts and serial coverage.
+- [ ] Confirm final legal copy, public contact destination and outstanding official logo sourcing.
+- [ ] Obtain authorization and verify DNS, TLS, Nginx and PM2 on the intended VPS before publishing.
+
+### Additional Ubersuggest checks
+
+| Query | Market | Monthly searches | SEO difficulty |
+| --- | --- | ---: | ---: |
+| Kubota LX2620 | United States | 1,000 | 13 |
+| TYM T25 | United States | 1,000 | 18 |
+| WORKMASTER 35 | United States | 140 | 19 |
+| John Deere 2025R | Canada | 720 | 16 |
+| KIOTI CK2620 | Canada | 260 | 21 |
+| Solis 26 | United Kingdom | 110 | 10 |

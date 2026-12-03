@@ -11,3 +11,15 @@ Run `scripts/release.sh deploy COMMIT_SHA` from the authorized repository checko
 ## Design and catalogue routes
 
 The homepage combines a responsive Next.js image, model search, manufacturer filters, four resource cards and a five-tool panel. Model and comparison details use statically generated layouts. Search runs on the server using query parameters, including direct links from the manufacturer strip. /manuals links directly to official publications and manufacturer portals. Credits are listed at /credits. Browser screenshots are collected from a local production build through Playwright.
+
+## Launch configuration
+
+The default build is a restricted preview. Set `GTG_INDEXING=enabled` in the build and process environment only for the authorized public release. This enables the canonical XML content sitemap and changes robots and page metadata to allow indexing. Rebuild when changing this setting. Do not serve an indexing-enabled staging build on a public host.
+
+Example authorized release command from the project checkout:
+
+```sh
+GTG_INDEXING=enabled GTG_ROOT=/var/www/globaltractorguide GTG_PORT=3176 scripts/release.sh deploy COMMIT_SHA
+```
+
+Nginx must use the same loopback port. Configure the intended PM2 home and service account for this app. Verify ownership, DNS, TLS and the Nginx configuration on the host before switching traffic. Record the old and new release IDs, and verify the homepage, server-side model filter, calculator assets, robots and sitemap after switching traffic. Rollback restores the previous release directory, built assets and preview/indexing mode that was compiled with that release. Use the appropriate environment for the restored runtime as well.

@@ -1,7 +1,9 @@
 import type { Source, TractorModel, Evidence, Quantity } from './schema';
+import { expansionModels, expansionSources } from "./expansion.ts";
 
 const reviewedOn = '2026-12-03';
 export const sources: Record<string, Source> = {
+  ...expansionSources,
   kubotaL: { id: 'kubotaL', publisher: 'Kubota USA', title: 'L02 series brochure', url: 'https://www.kubotausa.com/docs/default-source/brochure-sheets/l02-brochure94d1fc18-71d8-40e0-b75a-1b8f1a52a115.pdf#page=3', reviewedOn },
   deere: { id: 'deere', publisher: 'John Deere US', title: '1025R specifications', url: 'https://www.deere.com/en-us/products-and-solutions/tractors/compact-tractors/1025r-sub-compact-tractor-mdi4mexw', reviewedOn },
   kioti: { id: 'kioti', publisher: 'KIOTI US', title: 'CS2220H specifications', url: 'https://www.kioti.com/products/tractors/cs/cs2220', reviewedOn },
@@ -123,4 +125,24 @@ const kubotaL: TractorModel[] = [
     implements: [loader, backhoe].map((implement) => ({ value: { name: implement, requirements: 'Confirm mounting hardware and model-year applicability.' }, sourceId: 'kubotaL', locator: 'Implement compatibility' })),
   })),
 }));
-export const researchModels = [...kubota, ...kubotaL, ...mf, ...caseIH, ...additional];
+const modelNotes: Record<string, string> = {
+  'kubota-bx1880': 'The narrowest of the BX models in the cited brochure, the BX1880 has 13.7 PTO horsepower at rated engine speed. Check actual width with the tyres installed if storage or access is tight.',
+  'kubota-bx2380': 'The US brochure lists a D902 engine and two-range hydrostatic transmission. Its mid and rear PTOs run at different rated speeds. Confirm the correct connection and equipment manual before choosing an attachment.',
+  'kubota-bx2680': 'The BX2680 uses the D1005 engine. Gross horsepower figures differ across Kubota brochure editions. The table keeps the rating from the linked US brochure alongside its engine speed and measurement basis.',
+  'kubota-bx23s': 'The BX23S is sold as a backhoe package. Check if the three-point hitch parts are included when buying used, especially when moving from backhoe work to tasks that use rear-mounted implements.',
+  'kubota-l2502': 'The L2502 gear and HST configurations share the gross horsepower rating in the cited L02 brochure, with different PTO output. Earlier literature lists other ratings, so confirm the specification for the actual model year.',
+  'kubota-l3302': 'The L3302 has higher published PTO output than the L2502 in both 4WD versions. Confirm the transmission and exact PTO rating when choosing a driven implement or assessing an existing attachment.',
+  'kubota-l3902': 'Kubota lists the LA526 and BH77 for this model family. Check the tractor configuration and installation hardware when a loader or backhoe is included in a used-equipment listing.',
+  'kubota-l4802': 'The L4802 brochure distinguishes the conventional 4WD variants from the narrow gear-drive model. The configurations below cover the conventional 4WD tractor, with different PTO figures by transmission.',
+  'massey-ferguson-gc1723e': 'The US listing gives 18.3 PTO horsepower and a two-range hydrostatic transmission. The listed hydraulic figure is total flow. If an implement specifies a minimum usable flow, verify the rating at the applicable outlet.',
+  'massey-ferguson-gc1725m': 'The GC1725M has a higher engine rating than the GC1723E, while the two US PTO ratings are close. Start with the implement’s PTO requirement when choosing between the two for driven equipment.',
+  'case-ih-farmall-35c': 'The North American compact brochure lists separate PTO ratings for the mechanical shuttle and hydrostatic versions. Verify the transmission on a listing and check whether any optional mid-PTO equipment is fitted.',
+  'case-ih-farmall-40c': 'The Farmall 40C brochure gives different PTO outputs for the mechanical and hydrostatic versions. Keep the 40C suffix when checking parts or manuals because neighbouring Farmall variants have separate configurations.',
+  'john-deere-1025r': 'The US product table lists both rear and mid PTOs with different speeds. Deere has published differing PTO ratings in other editions. Use the publication that matches the full product identification number and build configuration.',
+  'kioti-cs2220': 'The CS2220H is listed in both the US and Canada. Figures shown in the US variant come from the US product listing, while the Canadian entry keeps its own source and only presents values checked for that market.',
+  'mahindra-emax-20s': 'Mahindra’s operator manual gives the lift rating at both the link ends and 24 inches behind them. Use the figure at the applicable measurement point when comparing with another tractor.',
+};
+
+export const researchModels: TractorModel[] = [...kubota, ...kubotaL, ...mf, ...caseIH, ...additional, ...expansionModels].map((model) => ({
+  ...model, overview: model.overview ?? modelNotes[model.slug],
+}));

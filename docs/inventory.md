@@ -1,24 +1,30 @@
-# Preview content inventory
+# Release candidate content inventory
 
-| Content | In the preview | Launch target |
-| --- | ---: | ---: |
-| Interactive tools | 5 | 5 |
-| Maintenance and documentation guides | 5 starter guides | 5 comprehensive guides |
-| Model profiles | 15 | 30 fully researched profiles |
-| Side-by-side comparisons | 10 | 10 reviewed comparisons |
-| Operator manual entries | 4 model links and 2 publication portals | Expand with the model catalogue |
+| Content | Routes |
+| --- | ---: |
+| Source-backed tractor model profiles | 31 |
+| Side-by-side comparisons | 10 |
+| Maintenance and documentation guides | 5 |
+| Interactive calculators and lookup tools | 5 |
+| Model-specific operator manual entries | 4 |
+| Manufacturer publication portals | 4 |
+
+The 51 model, comparison, guide and tool pages exclude directories, legal pages and the separate manual index.
 
 ## Model profiles
 
-- Kubota BX1880, BX2380, BX2680, BX23S, L2502, L3302, L3902 and L4802
-- Massey Ferguson GC1723E and GC1725M
-- Case IH Farmall 35C and Farmall 40C
-- John Deere 1025R
-- KIOTI CS2220H, with US and Canadian configurations
-- Mahindra eMax 20S
+| Brand | Models |
+| --- | --- |
+| Kubota | BX1880, BX2380, BX2680, BX23S, L2502, L3302, L3902, L4802, LX2620, LX3520, LX4020 |
+| Massey Ferguson | GC1723E, GC1725M, 135 diesel Nebraska test configuration |
+| Case IH | Farmall 35C, Farmall 40C |
+| John Deere | 1025R, 1023E, 2025R |
+| KIOTI | CS2220H, CS2520H, CK2620 |
+| Mahindra | eMax 20S |
+| New Holland | WORKMASTER 35, WORKMASTER 40 |
+| Solis | 26M, 26 HST |
+| TYM | T224, T254, T264, T25 |
 
-## Coverage
+US product and test literature forms the majority of the catalogue. Canadian John Deere and KIOTI and UK Solis configurations carry their own sources. Figures that cannot be verified are marked unavailable. Parts, serial ranges, exact production years, operator manuals and service intervals remain incomplete. There are no translated pages.
 
-The majority of data comes from US publications. Market, source edition and variant are retained. Differences between manufacturer brochures and manuals are kept separate, including ratings that changed between editions. Verified values are sparse for selected models. Production history, serial ranges, filter lists and maintenance data still need further research. The UK catalogue and further Canadian entries are pending. Brand filters without matching entries link to the manufacturer's own site.
-
-All preview pages remain excluded from the production sitemap. The uploaded artwork is a design reference only. The homepage uses separately licensed photography. Accurate logo assets were included for six manufacturers. John Deere, KIOTI and Solis use text labels pending logo sourcing.
+The homepage photographs have public licence and attribution links. Six manufacturer marks are displayed for identification. John Deere, KIOTI and Solis currently use text labels.

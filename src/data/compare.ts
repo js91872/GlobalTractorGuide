@@ -1,4 +1,4 @@
-import { researchModels } from './catalogue';
+import { researchModels } from './catalogue.ts';
 
 export const comparisons = [
   ['kubota-bx1880', 'kubota-bx2380', 'The BX1880 lists a narrower body and lower PTO output. The BX2380 is worth checking when your chosen mower needs more shaft power. Compare transport width with the actual tyres fitted.'],

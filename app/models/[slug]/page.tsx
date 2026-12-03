@@ -1,8 +1,9 @@
 import Link from 'next/link';
+import { Breadcrumb } from '../../../src/ui/breadcrumb';
 import { notFound } from 'next/navigation';
 import { researchModels, sources } from '../../../src/data/catalogue';
 import { comparisons } from '../../../src/data/compare';
-import { Breadcrumb, marketLabel, specs, SpecValue } from '../../../src/ui/catalogue';
+import { marketLabel, specs, SpecValue } from '../../../src/ui/catalogue';
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export function generateStaticParams() { return researchModels.map(({ slug }) => ({ slug })); }
@@ -18,8 +19,9 @@ export default async function Model(props: Props) {
   const model = await getModel(props);
   const related = comparisons.filter(({ first, second }) => first === model || second === model);
   return <article className="catalogue">
-    <Breadcrumb section="models" label="Models" />
+    <Breadcrumb section="models" label="Models" title={model.manufacturerId + ' ' + model.name} slug={model.slug} />
     <h1>{model.manufacturerId} {model.name}</h1>
+    {model.overview && <p>{model.overview}</p>}
     <p>Specifications are listed by market and configuration. Verify that the referenced publication applies to your machine before ordering parts or planning service.</p>
     {model.variants.map((variant) => {
       const entries = specs.map(([label, read]) => ({ label, evidence: read(variant) }));

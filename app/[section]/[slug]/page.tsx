@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Breadcrumb } from '../../../src/ui/breadcrumb';
 import { notFound } from 'next/navigation';
 import { type ToolId, tools } from '../../../src/tools/definitions';
 import { methodology } from '../../../src/tools/methods';
@@ -25,7 +25,7 @@ export default async function Item({ params }: Props) {
   const { title, description } = entry(section, slug);
   const guide = section === 'guides' ? guides[slug as keyof typeof guides] : null;
   return <article className="reading">
-    <nav aria-label="Breadcrumb"><Link href="/">Home</Link><span aria-hidden="true">/</span><Link href={'/' + section}>{section === 'tools' ? 'Tools' : 'Guides'}</Link></nav>
+    <Breadcrumb section={section} label={section === 'tools' ? 'Tools' : 'Guides'} title={title} slug={slug} />
     <h1>{title}</h1><p>{description}</p>
     {guide ? <>{guide.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}<p><a href={guide.source}>Manufacturer reference</a></p></> :
       <><ToolForm id={slug as ToolId} /><h2>Method</h2><p>{methodology[slug as ToolId][0]}</p><h2>What to check</h2><p>{methodology[slug as ToolId][1]}</p></>}

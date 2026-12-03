@@ -42,10 +42,13 @@ test('preview has no broken internal links and blocks indexing', async ({ page, 
     const links = await page.locator('a[href^="/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!));
     pending.push(...links);
   }
-  expect(checked.size).toBe(58);
+  expect(checked.size).toBe(74);
   expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
   expect(await (await request.get('/sitemap.xml')).text()).not.toContain('<loc>');
   expect((await request.get('/tools/unlisted')).status()).toBe(404);
+  await page.goto('/models/kubota-bx2380');
+  const breadcrumb = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
+  expect(breadcrumb.itemListElement.at(-1).item).toBe('https://globaltractorguide.com/models/kubota-bx2380');
 });
 
 for (const [name, width, height] of [['desktop', 1440, 1000], ['mobile', 390, 844]] as const) {
@@ -83,12 +86,12 @@ test('homepage search and catalogue filters return the correct models', async ({
   await page.getByRole('link', { name: 'Kubota BX2380' }).click();
   await expect(page.getByRole('heading', { name: 'Kubota BX2380' })).toBeVisible();
   await page.goto('/models?market=CA&brand=KIOTI');
-  await expect(page.getByText('1 model found')).toBeVisible();
+  await expect(page.getByText('3 models found')).toBeVisible();
   await expect(page.getByRole('link', { name: 'KIOTI CS2220H' })).toBeVisible();
   await page.goto('/models?q=unmatched-model');
   await expect(page.getByText('0 models found')).toBeVisible();
   await page.getByRole('link', { name: 'Clear filters' }).click();
-  await expect(page.getByText('15 models found')).toBeVisible();
+  await expect(page.getByText('31 models found')).toBeVisible();
 });
 
 test('tablet layout fits the viewport', async ({ page }) => {

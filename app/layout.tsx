@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '../src/ui/icon';
 import './style.css';
+import { indexingEnabled, siteUrl } from '../src/data/site';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://globaltractorguide.com'),
+  metadataBase: new URL(siteUrl),
   title: { default: 'Global Tractor Guide | Tractor research and calculators', template: '%s | Global Tractor Guide' },
   description: 'Independent tractor research and calculators for buyers and owners.',
-  robots: { index: false, follow: false },
+  robots: { index: indexingEnabled, follow: indexingEnabled },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
