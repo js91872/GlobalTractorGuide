@@ -12,8 +12,12 @@ flock -n 9
 
 restart() {
   local release="$1"
+  local indexing=disabled
+  if [[ -f "$release/.release-indexing" ]]; then
+    read -r indexing < "$release/.release-indexing"
+  fi
   pm2 delete "$app" >/dev/null 2>&1 || true
-  pm2 start "$release/node_modules/next/dist/bin/next" --name "$app" --cwd "$release" -- start -H 127.0.0.1 -p "$port" || return
+  GTG_INDEXING="$indexing" pm2 start "$release/node_modules/next/dist/bin/next" --name "$app" --cwd "$release" -- start -H 127.0.0.1 -p "$port" || return
   curl --noproxy 127.0.0.1 --fail --silent --show-error --retry 10 --retry-connrefused --max-time 5 "http://127.0.0.1:$port/" >/dev/null
 }
 
@@ -22,6 +26,7 @@ case "$action" in
     commit=$(git rev-parse --verify --end-of-options "$argument^{commit}")
     release=$(mktemp -d "$root/releases/$commit.XXXXXXXX")
     git archive "$commit" | tar -x -C "$release"
+    printf '%s\n' "${GTG_INDEXING:-disabled}" > "$release/.release-indexing"
     (cd "$release" && npm ci && npm run lint && npm test && npm run build && npm run typecheck)
     ;;
   rollback)

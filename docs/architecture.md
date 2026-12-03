@@ -1,6 +1,6 @@
 # Architecture and preview deployment
 
-The English preview uses Next.js App Router and strict TypeScript. Content routes are statically generated. Calculators use browser-side React and pure TypeScript functions. The catalogue stores evidence alongside individual values and identifies models separately from market-specific variants. Catalogue research is currently consumed only by the service lookup.
+The English preview uses Next.js App Router and strict TypeScript. Model and comparison detail routes are statically generated. The model finder renders on the server. Calculators use browser-side React and pure TypeScript functions. The catalogue stores evidence alongside individual values and identifies models separately from market-specific variants. The model catalogue, comparison pages, manual index and service lookup use the same evidence records.
 
 The preview blocks indexing and has an empty sitemap. Enable indexing and populate the sitemap from approved content only when the launch content and deployment are authorized.
 
@@ -22,4 +22,4 @@ Example authorized release command from the project checkout:
 GTG_INDEXING=enabled GTG_ROOT=/var/www/globaltractorguide GTG_PORT=3176 scripts/release.sh deploy COMMIT_SHA
 ```
 
-Nginx must use the same loopback port. Configure the intended PM2 home and service account for this app. Verify ownership, DNS, TLS and the Nginx configuration on the host before switching traffic. Record the old and new release IDs, and verify the homepage, server-side model filter, calculator assets, robots and sitemap after switching traffic. Rollback restores the previous release directory, built assets and preview/indexing mode that was compiled with that release. Use the appropriate environment for the restored runtime as well.
+Nginx must use the same loopback port. Configure the intended PM2 home and service account for this app. Verify ownership, DNS, TLS and the Nginx configuration on the host before switching traffic. Record the old and new release IDs, and verify the homepage, server-side model filter, calculator assets, robots and sitemap after switching traffic. Rollback restores the previous release directory, built assets and preview/indexing mode that was compiled with that release. The script records the indexing configuration in each release and reapplies it at runtime during rollback.
