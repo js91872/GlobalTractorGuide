@@ -38,11 +38,11 @@ test('preview has no broken internal links and blocks indexing', async ({ page, 
     expect((await page.goto(path))?.status(), path).toBe(200);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
-    expect(new URL(canonical ?? '').href).toBe(new URL(path, 'https://globaltractorguide.com').href);
+    expect(new URL(canonical ?? '').href).toBe(new URL(path.split('?')[0], 'https://globaltractorguide.com').href);
     const links = await page.locator('a[href^="/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!));
     pending.push(...links);
   }
-  expect(checked.size).toBe(20);
+  expect(checked.size).toBe(58);
   expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
   expect(await (await request.get('/sitemap.xml')).text()).not.toContain('<loc>');
   expect((await request.get('/tools/unlisted')).status()).toBe(404);
@@ -51,11 +51,11 @@ test('preview has no broken internal links and blocks indexing', async ({ page, 
 for (const [name, width, height] of [['desktop', 1440, 1000], ['mobile', 390, 844]] as const) {
   test(name + ' accessibility and screenshots', async ({ page }) => {
     await page.setViewportSize({ width, height });
-    for (const [label, path] of [['home', '/'], ['tool', '/tools/tractor-horsepower']]) {
+    for (const [label, path] of [['home', '/'], ['tool', '/tools/tractor-horsepower'], ['model', '/models/kubota-bx2380']]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
-      await page.screenshot({ path: 'docs/screenshots/' + name + '-' + label + '.png', fullPage: true });
+      await page.screenshot({ path: 'docs/screenshots/' + name + '-' + label + '.jpg', fullPage: true, quality: 86 });
     }
   });
 }
@@ -71,4 +71,29 @@ test('invalid loan term shows an error and clears the prior result', async ({ pa
   await page.getByRole('button', { name: 'Calculate' }).click();
   await expect(page.getByRole('main').getByRole('alert')).toContainText('1 to 600 months');
   await expect(page.getByRole('status', { includeHidden: true })).toBeEmpty();
+});
+
+test('homepage search and catalogue filters return the correct models', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('img', { name: 'John Deere 6155R tractor' })).toBeVisible();
+  await expect.poll(() => page.getByRole('img', { name: 'John Deere 6155R tractor' }).evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole('searchbox', { name: 'Tractor make or model' }).fill('Kubota BX 2380');
+  await page.getByRole('search', { name: 'Find a tractor model' }).getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByText('1 model found')).toBeVisible();
+  await page.getByRole('link', { name: 'Kubota BX2380' }).click();
+  await expect(page.getByRole('heading', { name: 'Kubota BX2380' })).toBeVisible();
+  await page.goto('/models?market=CA&brand=KIOTI');
+  await expect(page.getByText('1 model found')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'KIOTI CS2220H' })).toBeVisible();
+  await page.goto('/models?q=unmatched-model');
+  await expect(page.getByText('0 models found')).toBeVisible();
+  await page.getByRole('link', { name: 'Clear filters' }).click();
+  await expect(page.getByText('15 models found')).toBeVisible();
+});
+
+test('tablet layout fits the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(820);
+  await page.screenshot({ path: 'docs/screenshots/tablet-home.jpg', fullPage: true, quality: 86 });
 });

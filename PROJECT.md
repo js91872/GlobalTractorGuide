@@ -41,3 +41,13 @@ Kubota's US BX80 documents show different gross power figures for the BX2680 acr
 - [ ] Finish comprehensive guides, model profiles and comparisons before launch.
 - [ ] Verify multiple markets, confirm manual applicability and review every published citation.
 - [ ] Verify a production-ready indexable sitemap, full site accessibility and the release procedure.
+
+## Approved homepage design update
+
+- [x] Apply the approved layout to the homepage and share its visual identity across the resource sections.
+- [x] Add licensed tractor photography, image credits, and a manufacturer strip with functional filters.
+- [x] Add model search, source-backed preview model profiles, comparative tables, and the manual directory.
+- [x] Keep five working tools and preserve the engineering and release checks.
+- [ ] Complete 15 additional model profiles and deepen existing profiles and maintenance guides.
+- [ ] Expand Canadian and UK references and independently check ratings, variants, filters, manuals, and intervals.
+- [ ] Complete remaining logo sourcing, launch metadata, production sitemap and staging release/rollback rehearsal.
