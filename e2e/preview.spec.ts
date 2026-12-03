@@ -1,0 +1,74 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const examples = [
+  ['tractor-horsepower', ['20', '20', '80'], 'Estimated engine power: 30 hp'],
+  ['tractor-loan', ['12000', '0', '12'], 'Monthly payment: 1,000'],
+  ['operating-cost', ['2', '4', '100', '1000', '2'], 'Total per hour: 20'],
+  ['pto-compatibility', ['25', '20', '540', '540', '1', '1', '6 spline', '6 spline'], 'Shaft profile: matches entered requirement'],
+] as const;
+
+for (const [slug, values, result] of examples) {
+  test(slug, async ({ page }) => {
+    await page.goto('/tools/' + slug);
+    for (const [index, value] of values.entries()) await page.locator('form input').nth(index).fill(value);
+    await page.getByRole('button', { name: 'Calculate' }).click();
+    await expect(page.getByRole('status')).toContainText(result);
+  });
+}
+
+test('service lookup labels absent schedules and returns recorded capacity', async ({ page }) => {
+  await page.goto('/tools/service-lookup');
+  await page.getByLabel('Tractor and market').selectOption('kubota-bx2380/us-brochure');
+  await page.getByRole('button', { name: 'Look up data' }).click();
+  await expect(page.getByRole('status')).toContainText('Fuel tank: 25 L');
+  await expect(page.getByRole('status')).toContainText('Verified service intervals unavailable.');
+  await page.getByLabel('Tractor and market').selectOption('kubota-bx2380/us-operator-manual');
+  await page.getByRole('button', { name: 'Look up data' }).click();
+  await expect(page.getByRole('status')).toContainText('first service at 50 hours');
+  await expect(page.getByRole('link', { name: /BX1880.*operator manual/ })).toBeVisible();
+});
+
+test('preview has no broken internal links and blocks indexing', async ({ page, request }) => {
+  const checked = new Set<string>();
+  const pending = ['/'];
+  for (const path of pending) {
+    if (checked.has(path)) continue;
+    checked.add(path);
+    expect((await page.goto(path))?.status(), path).toBe(200);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(new URL(canonical ?? '').href).toBe(new URL(path, 'https://globaltractorguide.com').href);
+    const links = await page.locator('a[href^="/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!));
+    pending.push(...links);
+  }
+  expect(checked.size).toBe(20);
+  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('<loc>');
+  expect((await request.get('/tools/unlisted')).status()).toBe(404);
+});
+
+for (const [name, width, height] of [['desktop', 1440, 1000], ['mobile', 390, 844]] as const) {
+  test(name + ' accessibility and screenshots', async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const [label, path] of [['home', '/'], ['tool', '/tools/tractor-horsepower']]) {
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+      await page.screenshot({ path: 'docs/screenshots/' + name + '-' + label + '.png', fullPage: true });
+    }
+  });
+}
+
+test('invalid loan term shows an error and clears the prior result', async ({ page }) => {
+  await page.goto('/tools/tractor-loan');
+  await page.getByLabel('Financed amount').fill('12000');
+  await page.getByLabel('Annual percentage rate (%)').fill('0');
+  await page.getByLabel('Term in months').fill('12');
+  await page.getByRole('button', { name: 'Calculate' }).click();
+  await expect(page.getByRole('status')).toContainText('1,000');
+  await page.getByLabel('Term in months').fill('12.5');
+  await page.getByRole('button', { name: 'Calculate' }).click();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('1 to 600 months');
+  await expect(page.getByRole('status', { includeHidden: true })).toBeEmpty();
+});

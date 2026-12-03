@@ -30,3 +30,14 @@ Kubota's US BX80 documents show different gross power figures for the BX2680 acr
 - [Kubota US BX80 series](https://www.kubotausa.com/equipment-series/bx-series)
 - [New Holland compact manuals and resources](https://agriculture.newholland.com/en-us/nar/services-and-solutions/compact-tractor-resources)
 - [Massey Ferguson US subcompact tractor specifications](https://www.masseyferguson.com/en_us/products/tractors/sub-compact/)
+
+## Preview progress
+
+- [x] Build the strict TypeScript application, static page templates and evidence schema.
+- [x] Implement five calculator and lookup interfaces.
+- [x] Record initial technical evidence for eight US-market tractors.
+- [x] Add five starter guides, project information and draft legal pages.
+- [x] Add build and test CI, an isolated release script, and an Nginx example.
+- [ ] Finish comprehensive guides, model profiles and comparisons before launch.
+- [ ] Verify multiple markets, confirm manual applicability and review every published citation.
+- [ ] Verify a production-ready indexable sitemap, full site accessibility and the release procedure.
