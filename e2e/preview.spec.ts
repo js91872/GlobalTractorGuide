@@ -126,3 +126,26 @@ test('contact form confirms a valid submission without sending a message', async
   await expect(page.getByRole('status')).toContainText('Thank you for completing the form.');
   await expect(page.getByRole('link', { name: 'info@globaltractorguide.com' })).toHaveAttribute('href', 'mailto:info@globaltractorguide.com');
 });
+
+test('model specifications consolidate sources and show licensed photos where available', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const slug of ['john-deere-1025r', 'massey-ferguson-135', 'solis-26-hst']) {
+    const response = await page.goto('/models/' + slug);
+    expect(response?.ok()).toBe(true);
+    await expect(page.locator('.spec-table a')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Technical sources' })).toHaveCount(1);
+    const urls = await page.locator('#technical-sources a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    expect(urls.length).toBeGreaterThan(0);
+    expect(new Set(urls).size).toBe(urls.length);
+    const photo = page.locator('.model-photo img');
+    await expect(photo).toBeVisible();
+    await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.locator('.model-photo figcaption').getByRole('link')).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  }
+
+  await page.goto('/models/kubota-bx2380');
+  await expect(page.locator('.model-photo')).toHaveCount(0);
+  await expect(page.locator('.spec-table a')).toHaveCount(0);
+  await expect(page.locator('#technical-sources').getByRole('link').first()).toBeVisible();
+});

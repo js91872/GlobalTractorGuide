@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Icon } from '../src/ui/icon';
 import './style.css';
@@ -15,7 +16,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return <html lang="en"><body>
     <a className="skip" href="#main">Skip to content</a>
     <header className="site-header"><div className="home-wrap header-inner">
-      <Link className="brand" href="/"><Icon name="tractor" /><span><strong>Global Tractor Guide</strong><small>Compare. Operate. Maintain.</small></span></Link>
+      <Link className="brand" href="/">
+        <Image src="/icon.svg" alt="" width={64} height={64} unoptimized />
+        <span><strong>Global Tractor Guide</strong><small>Compare. Operate. Maintain.</small></span>
+      </Link>
       <nav aria-label="Main navigation">
         <Link href="/models">Tractor Models</Link><Link href="/comparisons">Comparisons</Link><Link href="/guides">Guides</Link><Link href="/tools">Tools</Link><Link href="/manuals">Manuals</Link><Link href="/about">About</Link>
       </nav>
