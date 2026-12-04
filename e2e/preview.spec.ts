@@ -20,7 +20,7 @@ for (const [slug, values, result] of examples) {
 test('service lookup labels absent schedules and returns recorded capacity', async ({ page }) => {
   await page.goto('/tools/service-lookup');
   await page.getByLabel('Tractor brand').selectOption('Kubota');
-  await page.getByLabel('Tractor model', { exact: true }).selectOption('kubota-bx2380');
+  await page.getByRole('combobox', { name: 'Tractor model', exact: true }).selectOption('kubota-bx2380');
   await page.getByLabel('Tractor and market').selectOption('kubota-bx2380/us-brochure');
   await page.getByRole('button', { name: 'Look up data' }).click();
   await expect(page.getByRole('status')).toContainText('Fuel tank: 25 L');
@@ -132,7 +132,7 @@ test('contact form confirms a valid submission without sending a message', async
 test('matches Deere service guides by PIN and clears results when the input changes', async ({ page }) => {
   await page.goto('/tools/service-lookup');
   await page.getByLabel('Tractor brand').selectOption('John Deere');
-  await page.getByLabel('Tractor model', { exact: true }).selectOption('john-deere-2025r');
+  await page.getByRole('combobox', { name: 'Tractor model', exact: true }).selectOption('john-deere-2025r');
   await page.getByLabel('Tractor and market').selectOption('pin/2025R');
   const pin = page.getByLabel('Tractor PIN or eight-character serial suffix');
   await pin.fill('1LV2025RCHH100001');
@@ -168,7 +168,7 @@ test('recall lookup links to manufacturer confirmation and handles uncovered mod
 test('service lookup filters configurations by brand and model and supports expanded coverage', async ({ page }) => {
   await page.goto('/tools/service-lookup');
   const brand = page.getByLabel('Tractor brand');
-  const model = page.getByLabel('Tractor model', { exact: true });
+  const model = page.getByRole('combobox', { name: 'Tractor model', exact: true });
   const configuration = page.getByLabel('Tractor and market');
   await expect(model).toBeDisabled();
   await brand.selectOption('Kubota');
