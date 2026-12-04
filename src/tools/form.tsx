@@ -8,7 +8,9 @@ import { loan, matchPto, operatingCost, requiredEnginePower } from './calculatio
 import { researchModels, sources } from '../data/catalogue';
 
 const fmt = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
+const brands = [...new Set(researchModels.map(({ manufacturerId }) => manufacturerId))].sort();
 const variants = researchModels.flatMap((model) => model.variants.map((variant) => ({
+  modelSlug: model.slug,
   label: [model.manufacturerId, model.name, variant.market, variant.name].join(' · '),
   key: model.slug + '/' + variant.id,
   variant,
@@ -17,24 +19,41 @@ const variants = researchModels.flatMap((model) => model.variants.map((variant) 
 export default function ToolForm({ id }: { id: Exclude<ToolId, 'tractor-recall-lookup'> }) {
   const [result, setResult] = useState<string[]>([]);
   const [referenceIds, setReferenceIds] = useState<string[]>([]);
+  const [brand, setBrand] = useState('');
+  const [modelSlug, setModelSlug] = useState('');
+  const brandModels = researchModels.filter((model) => model.manufacturerId === brand);
+  const selectedModel = brandModels.find(({ slug }) => slug === modelSlug);
+  const modelVariants = variants.filter((entry) => entry.modelSlug === modelSlug);
+  const modelName = selectedModel?.name ?? '';
+  const canUsePin = brand === 'John Deere' && Object.hasOwn(serialServiceModels, modelName);
   const [configuration, setConfiguration] = useState('');
   const [pin, setPin] = useState('');
-  const pinModel = configuration.slice(4);
-  const usesPin = configuration.startsWith('pin/') && Object.hasOwn(serialServiceModels, pinModel);
+  const pinModel = modelName as keyof typeof serialServiceModels;
+  const usesPin = canUsePin && configuration === 'pin/' + modelName;
   const [matchedConfiguration, setMatchedConfiguration] = useState('');
   const [manualLinks, setManualLinks] = useState<{ title: string; url: string }[]>([]);
   const [error, setError] = useState('');
   const fields: Field[] = tools[id].fields;
+  function clearResult() {
+    setResult([]);
+    setReferenceIds([]);
+    setMatchedConfiguration('');
+    setManualLinks([]);
+    setError('');
+  }
+
+  function changeConfiguration(value: string) {
+    setConfiguration(value);
+    setPin('');
+    clearResult();
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const str = (name: string) => String(data.get(name) ?? '').trim();
     const num = (name: string) => str(name) ? Number(str(name)) : NaN;
-    setMatchedConfiguration('');
-    setManualLinks([]);
-    setResult([]);
-    setReferenceIds([]);
-    setError('');
+    clearResult();
     try {
       switch (id) {
         case 'tractor-loan': {
@@ -77,12 +96,12 @@ export default function ToolForm({ id }: { id: Exclude<ToolId, 'tractor-recall-l
           break;
         }
         case 'service-lookup': {
-          const key = usesPin ? serviceVariantForPin(pinModel as keyof typeof serialServiceModels, pin) : configuration;
+          const key = usesPin ? serviceVariantForPin(pinModel, pin) : configuration;
           if (!key && usesPin) throw new Error('This PIN or serial suffix does not match the supported format and prefix for this model. Check the model plate, choose a documented range if known, or confirm with Deere.');
-          const selected = variants.find((option) => option.key === key);
+          const selected = modelVariants.find((option) => option.key === key);
           if (!selected) throw new Error('Choose a tractor configuration.');
           const { capacities, service, filters, manuals } = selected.variant;
-          const deerePublications = /^john-deere-(1025r|2025r)\//.test(selected.key)
+          const deerePublications = canUsePin
             ? [{ title: 'Find the matching John Deere operator manual', url: 'https://www.deere.com/en-us/parts-owner-support/manuals-training' }]
             : [];
           setMatchedConfiguration(selected.label);
@@ -91,7 +110,7 @@ export default function ToolForm({ id }: { id: Exclude<ToolId, 'tractor-recall-l
           const evidenceIds = [...(capacities ?? []), ...(service ?? []), ...(filters ?? [])].map(({ sourceId }) => sourceId);
           setReferenceIds([...new Set(evidenceIds)].filter((sourceId) => !operatorManuals.some(({ url }) => url === sources[sourceId].url)));
           setResult([
-            ...(capacities?.map(({ value, basis }) => value.system + ': ' + fmt.format(value.capacity.amount) + ' ' + value.capacity.unit + (basis ? ' · ' + basis : '')) ?? ['Verified fluid capacities unavailable.']),
+            ...(capacities?.map(({ value, basis }) => value.system + ': ' + fmt.format(value.capacity.amount) + ' ' + value.capacity.unit + (value.specification ? ' · ' + value.specification : '') + (basis ? ' · ' + basis : '')) ?? ['Verified fluid capacities unavailable.']),
             ...(filters?.map(({ value }) => value.system + ' filter: ' + value.partNumber + (value.serialApplicability ? ' · ' + value.serialApplicability : '')) ?? []),
             ...(service?.map(({ value }) => value.task + ': ' + [value.hours && (value.firstService ? 'first service at ' : 'every ') + value.hours + ' hours', value.months && value.months + ' months'].filter(Boolean).join(' / ')) ?? ['Verified service intervals unavailable.']),
           ]);
@@ -117,39 +136,37 @@ export default function ToolForm({ id }: { id: Exclude<ToolId, 'tractor-recall-l
         </details>
       </>}
       {currentVariant && <>
-        <label>Tractor and market<select required value={configuration} onChange={(event) => {
-          setConfiguration(event.currentTarget.value);
-          setPin('');
-          setResult([]);
-          setReferenceIds([]);
-          setMatchedConfiguration('');
-          setManualLinks([]);
-          setError('');
+        <label>Tractor brand<select required value={brand} onChange={(event) => {
+          setBrand(event.currentTarget.value);
+          setModelSlug('');
+          changeConfiguration('');
         }}>
+          <option value="">Choose a brand</option>
+          {brands.map((name) => <option key={name}>{name}</option>)}
+        </select></label>
+        <label>Tractor model<select required disabled={!brand} value={modelSlug} onChange={(event) => {
+          setModelSlug(event.currentTarget.value);
+          changeConfiguration('');
+        }}>
+          <option value="">Choose a model</option>
+          {brandModels.map(({ name, slug }) => <option value={slug} key={slug}>{name}</option>)}
+        </select></label>
+        <label>Tractor and market<select required disabled={!selectedModel} value={configuration} onChange={(event) => changeConfiguration(event.currentTarget.value)}>
           <option value="">Choose a configuration</option>
-          <optgroup label="Select by PIN">
-            <option value="pin/1025R">John Deere 1025R by PIN</option>
-            <option value="pin/2025R">John Deere 2025R by PIN</option>
-          </optgroup>
-          <optgroup label="Documented configurations">
-            {variants.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
-          </optgroup>
+          {canUsePin && <option value={'pin/' + modelName}>John Deere {modelName} by PIN</option>}
+          {modelVariants.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
         </select></label>
         {usesPin && <>
           <label>Tractor PIN or eight-character serial suffix
             <input type="text" maxLength={24} required value={pin} onChange={(event) => {
               setPin(event.currentTarget.value);
-              setResult([]);
-              setReferenceIds([]);
-              setMatchedConfiguration('');
-              setManualLinks([]);
-              setError('');
+              clearResult();
             }} aria-describedby="pin-help" autoComplete="off" spellCheck={false} />
           </label>
-          <p id="pin-help">The lookup recognizes {serialServiceModels[pinModel as keyof typeof serialServiceModels].prefix} suffixes for this model. Choose a documented configuration for other PIN series if you know which guide applies. The PIN stays in this form and is used only to select a service guide.</p>
+          <p id="pin-help">The lookup recognizes {serialServiceModels[pinModel].prefix} suffixes for this model. Choose a documented configuration for other PIN series if you know which guide applies. The PIN stays in this form and is used only to select a service guide.</p>
         </>}
       </>}
-      <div><button type="submit">{currentVariant ? 'Look up data' : 'Calculate'}</button></div>
+      <div><button type="submit" disabled={currentVariant && !configuration}>{currentVariant ? 'Look up data' : 'Calculate'}</button></div>
     </form>
     <div role="status" className="results">{result.length > 0 && <>{matchedConfiguration && <p><strong>{matchedConfiguration}</strong></p>}<ul>{result.map((line) => <li key={line}>{line}</li>)}</ul></>}</div>
     {referenceIds.length > 0 && <ul aria-label="Technical sources">{referenceIds.map((sourceId) => <li key={sourceId}><a href={sources[sourceId].url}>{sources[sourceId].title}</a></li>)}</ul>}

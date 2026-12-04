@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import { researchModels, sources } from '../src/data/catalogue.ts';
 import { comparisons } from '../src/data/compare.ts';
 
-test('launch inventory contains 31 distinct models with matchable markets and evidence', () => {
-  assert.equal(researchModels.length, 31);
-  assert.equal(new Set(researchModels.map(({ slug }) => slug)).size, 31);
+test('launch inventory contains 32 distinct models with matchable markets and evidence', () => {
+  assert.equal(researchModels.length, 32);
+  assert.equal(new Set(researchModels.map(({ slug }) => slug)).size, 32);
   assert.deepEqual([...new Set(researchModels.flatMap(({ variants }) => variants.map(({ market }) => market)))].sort(), ['CA', 'GB', 'US']);
   function verify(value: unknown) {
     if (value === null || typeof value !== 'object') return;
