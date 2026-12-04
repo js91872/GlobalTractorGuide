@@ -42,7 +42,7 @@ test('preview has no broken internal links and blocks indexing', async ({ page, 
     const links = await page.locator('a[href^="/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!.split('#')[0]));
     pending.push(...links);
   }
-  expect(checked.size).toBe(74);
+  expect(checked.size).toBe(75);
   expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
   expect(await (await request.get('/sitemap.xml')).text()).not.toContain('<loc>');
   expect((await request.get('/tools/unlisted')).status()).toBe(404);
@@ -125,4 +125,37 @@ test('contact form confirms a valid submission without sending a message', async
   await page.getByRole('button', { name: 'Submit message' }).click();
   await expect(page.getByRole('status')).toContainText('Thank you for completing the form.');
   await expect(page.getByRole('link', { name: 'info@globaltractorguide.com' })).toHaveAttribute('href', 'mailto:info@globaltractorguide.com');
+});
+
+test('matches Deere service guides by PIN and clears results when the input changes', async ({ page }) => {
+  await page.goto('/tools/service-lookup');
+  await page.getByLabel('Tractor and market').selectOption('pin/2025R');
+  const pin = page.getByLabel('Tractor PIN or eight-character serial suffix');
+  await pin.fill('1LV2025RCHH100001');
+  await page.getByRole('button', { name: 'Look up data' }).click();
+  await expect(page.getByRole('status')).toContainText('Engine oil with filter: 2.7 L');
+  await expect(page.getByRole('status')).toContainText('M806418');
+  await expect(page.getByRole('link', { name: 'Find the matching John Deere operator manual' })).toBeVisible();
+  expect(page.url()).not.toContain('HH100001');
+
+  await pin.fill('HH100000');
+  await page.getByRole('button', { name: 'Look up data' }).click();
+  await expect(page.getByRole('status')).toContainText('Engine oil with filter: 3.2 L');
+  await pin.fill('unknown');
+  await page.getByRole('button', { name: 'Look up data' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'does not match' })).toBeVisible();
+  await expect(page.locator('.results')).toBeEmpty();
+});
+
+test('recall lookup links to manufacturer confirmation and handles uncovered models', async ({ page }) => {
+  await page.goto('/tools/tractor-recall-lookup');
+  const model = page.getByLabel('John Deere tractor model');
+  await model.selectOption('1025R');
+  await expect(page.getByRole('status')).toContainText('24-377');
+  await expect(page.getByRole('link', { name: 'Check your PIN with John Deere' })).toBeVisible();
+  await model.selectOption('4052R');
+  await expect(page.getByRole('status')).toContainText('400381–403424');
+  await model.selectOption('other');
+  await expect(page.getByRole('status')).toContainText('No matching notice in our records');
+  await expect(page.getByRole('status')).not.toContainText('24-377');
 });

@@ -26,6 +26,8 @@ export default async function Model(props: Props) {
     <Breadcrumb section="models" label="Models" title={model.manufacturerId + ' ' + model.name} slug={model.slug} />
     <h1>{model.manufacturerId} {model.name}</h1>
     {model.overview && <p>{model.overview}</p>}
+    {['john-deere-1025r', 'john-deere-2025r'].includes(model.slug) && <p><Link href="/tools/service-lookup">Find filters and fluids by tractor PIN</Link></p>}
+    {['john-deere-1023e', 'john-deere-1025r', 'john-deere-2025r'].includes(model.slug) && <p><Link href="/tools/tractor-recall-lookup">Check U.S. recall notices</Link></p>}
     <p>Specifications are listed by market and configuration. Verify that the referenced publication applies to your machine before ordering parts or planning service.</p>
     {model.variants.some((variant) => variant.service?.length) && <p><a href="#service-data">Jump to fluid capacities and service</a></p>}
     {model.variants.map((variant) => {

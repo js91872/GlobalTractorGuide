@@ -5,6 +5,7 @@ const reviewedOn = '2026-12-03';
 export const sources: Record<string, Source> = {
   ...expansionSources,
   kubotaL: { id: 'kubotaL', publisher: 'Kubota USA', title: 'L02 series brochure', url: 'https://www.kubotausa.com/docs/default-source/brochure-sheets/l02-brochure94d1fc18-71d8-40e0-b75a-1b8f1a52a115.pdf#page=3', reviewedOn },
+  deereServiceEarly: { id: 'deereServiceEarly', publisher: 'John Deere', title: '1025R worldwide replacement parts guide through HJ100000', url: 'https://www.deere.com/assets/pdfs/region-4/rpg-parts/1025r%28till-hj100000%29-cut-rpg.pdf', reviewedOn: '2026-12-04' },
   deereService: { id: 'deereService', publisher: 'John Deere', title: '1025R replacement parts and capacities, HJ100001 onward', url: 'https://www.deere.com/assets/pdfs/common/qrg/1025r%28post-hj100001%29-cut-rpg.pdf', edition: 'Worldwide edition, June 2022', reviewedOn: '2026-12-04' },
   deere: { id: 'deere', publisher: 'John Deere US', title: '1025R specifications', url: 'https://www.deere.com/en-us/products-and-solutions/tractors/compact-tractors/1025r-sub-compact-tractor-mdi4mexw', reviewedOn },
   kioti: { id: 'kioti', publisher: 'KIOTI US', title: 'CS2220H specifications', url: 'https://www.kioti.com/products/tractors/cs/cs2220', reviewedOn },
@@ -107,6 +108,19 @@ const additional: TractorModel[] = [
     engine: { ratedPower: { ...quantity(24, 'hp at 3,200 rpm', 'deere', 'Rated engine power'), basis: 'SAE J1995' } },
     transmission: { value: 'Two-range hydrostatic', sourceId: 'deere', locator: 'Transmission type' },
     pto: { ratedPower: quantity(18, 'PTO hp', 'deere', 'Rated PTO power'), rearSpeed: quantity(540, 'rpm', 'deere', 'PTO speed'), midSpeed: quantity(2100, 'rpm', 'deere', 'PTO speed') },
+  }, {
+    id: 'hj100000-service', name: 'Worldwide service guide · through HJ100000', market: 'US',
+    capacities: ([
+      ['Fuel tank', 21.2], ['Coolant', 3.7], ['Engine oil with filter', 2.7],
+      ['Transmission and hydraulic system', 12.3], ['Front axle', 2.8],
+    ] as const).map(([system, amount]) => ({
+      value: { system, capacity: { amount, unit: 'L' } }, sourceId: 'deereServiceEarly',
+      locator: 'Parts and capacities', basis: 'Confirm service fill in the operator manual',
+    })),
+    filters: ([['Engine oil', 'M806418'], ['Hydraulic', 'LVA16054']] as const).map(([system, partNumber]) => ({
+      value: { system, partNumber, serialApplicability: 'Through HJ100000 in this edition' },
+      sourceId: 'deereServiceEarly', locator: 'Maintenance parts',
+    })),
   }, {
     id: 'hj100001-service', name: 'Worldwide service guide · HJ100001 onward', market: 'US',
     capacities: ([
