@@ -1,12 +1,52 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import ContactForm from '../../../src/ui/contact-form';
 
-const policies: Record<string, { title: string; body: string }> = {
-  privacy: { title: 'Privacy', body: 'The calculators process entries in your browser. This preview has no account, newsletter, analytics or advertising integration. The hosting service may retain standard request logs. This policy will be reviewed before the public launch.' },
-  terms: { title: 'Terms of use', body: 'You may use this site as an independent reference. Confirm specifications with the manufacturer for the applicable model, market, serial number and equipment. By using the tools, you are responsible for the values entered and decisions made from their results.' },
-  disclaimer: { title: 'Disclaimer', body: 'The site provides general technical information and estimates. Consult the applicable operator and implement manuals for operating or maintenance procedures. Financial estimates assume the inputs and terms shown and can differ from lender quotes.' },
-  copyright: { title: 'Copyright', body: 'Original Global Tractor Guide material is reserved. Manufacturer names and product marks belong to their respective owners and identify the equipment discussed. Manual links direct readers to third-party publications under their own terms.' },
-  affiliate: { title: 'Affiliate disclosure', body: 'This preview does not contain affiliate links or paid product placements. If the site introduces a commercial link, we will disclose it where it appears.' },
-  contact: { title: 'Contact', body: 'For preview corrections, please open an issue in the project repository. Include the page, tractor market and any public manufacturer reference. Leave out serial plate photos, personal details and confidential documents.' },
+const email = 'info@globaltractorguide.com';
+const policies: Record<string, { title: string; description: string; sections: [string, string][] }> = {
+  privacy: {
+    title: 'Privacy policy',
+    description: 'How Global Tractor Guide handles calculator inputs, website requests and contact messages.',
+    sections: [
+      ['Calculators and contact form', 'Calculator inputs are processed in your browser. The contact form handles entries in your browser. It does not store or transmit them. If you email us directly, your email provider and ours process the message and your email address.'],
+      ['Website access and correspondence', 'Hosting and network providers may log request details such as an IP address, requested page and timestamp for service operations and troubleshooting. We use correspondence to respond to enquiries, investigate corrections and handle requests about the website.'],
+      ['External websites', 'Manufacturer manuals, publications and other linked resources are hosted by third parties. Their privacy practices apply when you visit those sites.'],
+    ],
+  },
+  terms: {
+    title: 'Terms of use',
+    description: 'Terms for using Global Tractor Guide specifications, source references, guides and calculators.',
+    sections: [
+      ['Using the guide', 'You may use the site for general tractor research and planning. Verify relevant figures against the official documents for the actual model, market, configuration and serial number before buying parts, attaching equipment or servicing a machine.'],
+      ['Tools and third-party resources', 'Tool results depend on the inputs and assumptions shown. Confirm compatibility with the equipment manufacturer and verify financial terms with the lender. Linked publications may be revised, relocated or withdrawn by their publishers.'],
+    ],
+  },
+  disclaimer: {
+    title: 'Disclaimer',
+    description: 'Scope and limitations of tractor specifications, maintenance information and calculator estimates.',
+    sections: [
+      ['Equipment information', 'Specifications refer to the cited publication and configuration. A published lift figure may depend on the measurement point and equipment installed. Consult the correct tractor and implement manuals and the manufacturer or dealer before making a safety-critical decision.'],
+      ['Financial estimates', 'The financing and operating cost tools provide estimates based on the values entered. Obtain current terms and fees from the lender or seller before making a purchase decision.'],
+    ],
+  },
+  copyright: {
+    title: 'Copyright and image credits',
+    description: 'How Global Tractor Guide credits original material, third-party photographs and manufacturer marks.',
+    sections: [
+      ['Site content and photographs', 'Global Tractor Guide reserves rights in its original material. Third-party images remain subject to their individual licences. The image credits identify the source and licence where applicable.'],
+      ['Manufacturer materials', 'Manufacturer names, marks and publication titles identify the equipment and sources. Manuals are linked to their publishers. If you have a rights enquiry, include the page URL, the material in question and the basis for your request.'],
+    ],
+  },
+  affiliate: {
+    title: 'Affiliate disclosure',
+    description: 'How Global Tractor Guide handles affiliate links and paid placements.',
+    sections: [['Commercial relationships', 'Global Tractor Guide currently uses no affiliate links or paid placements. If this changes, we will identify those links or placements on the pages where they appear.']],
+  },
+  contact: {
+    title: 'Contact us',
+    description: 'Contact Global Tractor Guide about a specification correction, manual reference, calculator issue or general enquiry.',
+    sections: [['Report a specification or manual issue', 'Include the page URL, full model name, market, and a public source if available. Describe where the figure or link appears so we can locate it. Avoid including serial plate photographs, confidential documents or payment details.']],
+  },
 };
 
 export const dynamicParams = false;
@@ -18,11 +58,24 @@ async function policy({ params }: Props) {
   if (!Object.hasOwn(policies, slug)) notFound();
   return { ...policies[slug], slug };
 }
+
 export async function generateMetadata(props: Props) {
-  const { title, body, slug } = await policy(props);
-  return { title, description: body, alternates: { canonical: '/policy/' + slug } };
+  const { title, description, slug } = await policy(props);
+  return { title, description, alternates: { canonical: '/policy/' + slug } };
 }
+
 export default async function Policy(props: Props) {
-  const { title, body, slug } = await policy(props);
-  return <article className="reading"><h1>{title}</h1><p>{body}</p>{slug === 'contact' && <a href="https://github.com/js91872/GlobalTractorGuide/issues">Project issues</a>}</article>;
+  const { title, description, sections, slug } = await policy(props);
+  return <article className="reading">
+    <h1>{title}</h1>
+    <p>{description}</p>
+    {sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
+    {slug === 'contact' ? <>
+      <h2>Email us</h2>
+      <p><a href={'mailto:' + email}>{email}</a></p>
+      <h2>Contact form</h2>
+      <ContactForm />
+      <p>See our <Link href="/policy/privacy">privacy policy</Link> for how contact messages are handled.</p>
+    </> : <p><Link href="/policy/contact">Contact Global Tractor Guide</Link>{slug === 'copyright' && <> · <Link href="/credits">View image credits</Link></>}</p>}
+  </article>;
 }

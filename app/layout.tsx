@@ -22,6 +22,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <Link className="action header-search" href="/models"><Icon name="search" /> Search</Link>
     </div></header>
     <main id="main">{children}</main>
-    <footer><div className="wrap bar"><span>Global Tractor Guide</span><nav aria-label="Footer"><Link href="/about">About</Link><Link href="/policy/contact">Contact</Link><Link href="/policy/privacy">Privacy</Link><Link href="/policy/terms">Terms</Link><Link href="/policy/disclaimer">Disclaimer</Link><Link href="/policy/copyright">Copyright</Link><Link href="/credits">Image credits</Link><Link href="/policy/affiliate">Affiliate disclosure</Link></nav></div></footer>
+    <footer><div className="wrap bar"><span>Global Tractor Guide</span><nav aria-label="Footer"><Link href="/about">About</Link><Link href="/policy/contact">Contact us</Link><Link href="/policy/privacy">Privacy</Link><Link href="/policy/terms">Terms</Link><Link href="/policy/disclaimer">Disclaimer</Link><Link href="/policy/copyright">Copyright</Link><Link href="/credits">Image credits</Link><Link href="/policy/affiliate">Affiliate disclosure</Link></nav></div></footer>
   </body></html>;
 }

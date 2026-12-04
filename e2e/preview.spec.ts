@@ -115,3 +115,14 @@ test('tractor loan compares two quotes with a financed fee', async ({ page }) =>
   await expect(page.getByRole('status')).toContainText('Offer B monthly payment: 510');
   await expect(page.getByRole('status')).toContainText('Difference in total repayment (B minus A): 240');
 });
+
+test('contact form confirms a valid submission without sending a message', async ({ page }) => {
+  await page.goto('/policy/contact');
+  await page.getByLabel('Name', { exact: true }).fill('Example reader');
+  await page.getByLabel('Email address').fill('reader@example.com');
+  await page.getByLabel('Topic').selectOption('Tractor specification correction');
+  await page.getByLabel('Message', { exact: true }).fill('Please review the published rating.');
+  await page.getByRole('button', { name: 'Submit message' }).click();
+  await expect(page.getByRole('status')).toContainText('Thank you for completing the form.');
+  await expect(page.getByRole('link', { name: 'info@globaltractorguide.com' })).toHaveAttribute('href', 'mailto:info@globaltractorguide.com');
+});
