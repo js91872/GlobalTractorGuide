@@ -3,7 +3,9 @@ import type { Market, Source, TractorModel, TractorVariant } from './schema.ts';
 const urls = {
   lx: ['Kubota USA', 'LX20 brochure', 'https://www.kubotausa.com/docs/default-source/brochure-sheets/3524_kubota_ktc_lx20_brochure_v9.pdf#page=16'],
   lxDimensions: ['Kubota USA', 'LX20 brochure dimensions with R1 tyres', 'https://www.kubotausa.com/docs/default-source/brochure-sheets/3524_kubota_ktc_lx20_brochure_v9.pdf#page=17'],
+  deere2025Late: ['John Deere', '2025R replacement parts guide LV588952, HH100001 onward', 'https://www.deere.com/assets/pdfs/common/parts-and-service/manuals-training/2025r-compact-utility-tractor-hh100001-worldwide-edition.pdf#page=1'],
   deere2025Early: ['John Deere', '2025R capacities through HH100000', 'https://jdparts.deere.com/partsmkt/unsecured/document/english/checklst/2R_Series_Compact_Utility_Tractors_2025R_HH100000_2032R_GH100007.pdf#page=2'],
+  t25Manual: ['TYM', 'T25NH North American operator manual, appendix H-3', 'https://tym-new.euwest01.umbraco.io/media/qn2bekx1/t25nh-1181_912_002_0-_operator_manual_na_221213.pdf#page=125'],
   t25: ['TYM USA', 'T25 North American technical specifications', 'https://www.tym.world/en-us/products/tractors/series-2/t25-na'],
   tym: ['TYM USA', 'T224, T254 and T264 technical specifications', 'https://mv.tym.world/en-us/products/tractors/series-1/t224'],
   nh: ['New Holland North America', 'WORKMASTER compact 35/40 brochure', 'https://assets.cnhindustrial.com/nhag/nar/en-us/assets/pdf/agricultural-tractors/workmaster-compact-tier-4b-brochure-us-en.pdf#page=4'],
@@ -15,7 +17,7 @@ const urls = {
   mf135: ['Nebraska Tractor Test Laboratory', 'Nebraska Tractor Test Data 1972, Test 895 summary', 'https://govdocs.nebraska.gov/epubs/U2060/S001-1972.pdf#page=43'],
 } as const;
 type SourceId = keyof typeof urls;
-export const expansionSources: Record<string, Source> = Object.fromEntries(Object.entries(urls).map(([id, [publisher, title, url]]) => [id, { id, publisher, title, url, reviewedOn: '2026-12-03' }]));
+export const expansionSources: Record<string, Source> = Object.fromEntries(Object.entries(urls).map(([id, [publisher, title, url]]) => [id, { id, publisher, title, url, reviewedOn: (id === 'deere2025Late' || id === 't25Manual') ? '2026-12-04' : '2026-12-03' }]));
 
 type Rating = {
   label: string;
@@ -112,7 +114,7 @@ export const expansionModels = [
   makeModel('John Deere', '1023E', 'CA', 'deere1023', 'The Canadian product listing identifies a limited Category 1 hitch and an open operator station. Its published lift rating is measured 24 inches behind the arms. Check saddle and driveline geometry if you intend to use an existing mounted implement.', [
     { label: 'Canadian open station', gross: 21.5, engineBasis: 'SAE J1995 gross at 3,200 rpm', pto: 16.2, transmission: 'Two-range hydrostatic', flow: [13.2, 'L/min'], lift: 344, liftUnit: 'kg', liftBasis: '24 in. behind link arms', mass: [656, 'kg shipping'] },
   ]),
-  makeModel('John Deere', '2025R', 'CA', 'deere2025', 'The Canadian listing distinguishes open-station and cab shipping weights. Check the quoted version and weigh the full transport combination with fuel, attachments and ballast before selecting a trailer. A separate Deere service publication lists approximate capacities for tractors through HH100000. Confirm that serial range before using the fluid figures below.', [
+  makeModel('John Deere', '2025R', 'CA', 'deere2025', 'The Canadian listing distinguishes open-station and cab shipping weights. Check the quoted version and weigh the full transport combination with fuel, attachments and ballast before selecting a trailer. Deere publishes separate service figures through HH100000 and from HH100001 onward. The engine oil and transmission quantities differ between those guides. Match the serial number before using the service tables.', [
     { label: 'Canadian open station', gross: 23.9, engineBasis: 'SAE J1995 gross at 3,200 rpm', pto: 18.2, transmission: 'Two-range hydrostatic', flow: [13.4, 'L/min'], lift: 415, liftUnit: 'kg', liftBasis: '24 in. behind link arms', wheelbase: [1600, 'mm'], mass: [849, 'kg shipping'] },
   ]),
   makeModel('KIOTI', 'CS2520H', 'CA', 'kioti2520', 'The Canadian CS2520H specification lists independent rear and mid PTOs. A mid-mount implement needs the matching attachment mechanism, shaft configuration and speed even if the tractor has an available mid PTO.', [
@@ -182,4 +184,49 @@ expansionModels.find(({ slug }) => slug === 'john-deere-2025r')!.variants.push({
     sourceId: 'deere2025Early', locator: '2025R capacities, PDF p. 2',
     basis: 'Approximate, guide applies through HH100000',
   })),
+});
+
+expansionModels.find(({ slug }) => slug === 'john-deere-2025r')!.variants.push({
+  id: 'ca-hh100001-service', name: 'Worldwide service guide · HH100001 onward', market: 'CA',
+  capacities: ([
+    ['Engine oil with filter', 2.7],
+    ['Transmission and hydraulic system', 14.4],
+    ['Front axle', 2.8],
+  ] as const).map(([system, amount]) => ({
+    value: { system, capacity: { amount, unit: 'L' } },
+    sourceId: 'deere2025Late', locator: 'LV588952, October 2023, PDF p. 1',
+    basis: 'HH100001 onward',
+  })),
+  filters: ([
+    ['Engine oil', 'M806418'],
+    ['Hydraulic', 'LVA16054'],
+    ['Inline fuel', 'AM116304'],
+    ['Fuel element', 'MIU804763'],
+  ] as const).map(([system, partNumber]) => ({
+    value: { system, partNumber, serialApplicability: 'HH100001 onward in this guide' },
+    sourceId: 'deere2025Late', locator: 'LV588952, October 2023, PDF p. 1',
+  })),
+  service: [
+    { value: { task: 'Engine oil and filter change', hours: 200, months: 12 }, sourceId: 'deere2025Late', locator: 'Engine oil and oil filter, PDF p. 1' },
+    { value: { task: 'Hydraulic filter change', hours: 200, months: 12 }, sourceId: 'deere2025Late', locator: 'Hydraulic oil filter, PDF p. 1' },
+  ],
+});
+
+expansionModels.find(({ slug }) => slug === 'tym-t25')!.variants.push({
+  id: 'us-t25nh-manual', name: 'T25NH operator manual edition', market: 'US',
+  capacities: ([
+    ['Fuel tank', 25],
+    ['Coolant', 3.7],
+    ['Engine oil', 4.5],
+    ['Transmission oil', 20],
+    ['Front axle oil', 4.5],
+  ] as const).map(([system, amount]) => ({
+    value: { system, capacity: { amount, unit: 'L' } },
+    sourceId: 't25Manual', locator: 'Appendix H-3, oil specification and capacity',
+    basis: 'T25NH manual, confirm edition for your tractor',
+  })),
+  manuals: [{
+    value: { title: 'TYM T25NH North American operator manual', url: urls.t25Manual[2] },
+    sourceId: 't25Manual', locator: 'Appendix H-3',
+  }],
 });

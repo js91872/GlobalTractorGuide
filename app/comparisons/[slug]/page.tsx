@@ -37,6 +37,14 @@ export default async function Comparison(props: Props) {
     {comparison.slug === 'john-deere-1025r-vs-kubota-bx2380' && <section>
       <h2>Loader and mower packages</h2>
       <p>Compare the <a href="https://www.deere.com/en-us/products-solutions/loaders/front-end-loaders/120r-loader-mtq3mva">John Deere 120R</a> with the exact <a href="https://www.kubotausa.com/docs/default-source/brochure-sheets/bx-series-brochure.pdf#page=8">Kubota LA344 or LA344S package</a> on the machine. Ask for lift at full height at the same distance ahead of the pivot, the type of carrier, and the bucket or fork weight. A rating measured at the pivot does not answer how much the loader can lift with a load farther forward.</p>
+      <div className="table-scroll" tabIndex={0} role="region" aria-label="Published loader ratings">
+        <table className="spec-table"><thead><tr><th scope="col">Tractor and loader</th><th scope="col">Published lift</th><th scope="col">Measurement basis</th></tr></thead><tbody>
+          <tr><th scope="row">1025R with 120R</th><td>517 lb</td><td><a href="https://www.deere.com/en/loaders/front-end-loaders-for-tractors/h260-loader/">Deere lineup figure for the 1025R</a>. Confirm lift point and height for the quoted loader.</td></tr>
+          <tr><th scope="row">BX2380 with LA344</th><td>509 lb</td><td>500 mm forward of the pivot at maximum height.</td></tr>
+          <tr><th scope="row">BX2380 with LA344S</th><td>423 lb</td><td>500 mm forward of the pivot at maximum height.</td></tr>
+        </tbody></table>
+      </div>
+      <p>The <a href="https://www.kubotausa.com/docs/default-source/sales1source/bx2380-detailed-specifications.pdf#page=6">Kubota loader table</a> also gives pivot-pin ratings of 739 lb for the LA344 and 613 lb for the LA344S at maximum height. Deere lists the 120R at 553 lb on the 2025R in its lineup, separately from the 1025R figure. Use the model-specific sources to confirm which loader configuration meets your needs before comparing the ratings.</p>
       <h2>Service and parts planning</h2>
       <p>Check the separate service sources before estimating what to buy for the first service. Deere publishes a guide that applies from HJ100001. Kubota lists different engine oil capacities within the BX family.</p>
       <ul><li><Link href="/models/john-deere-1025r#service-data">1025R capacities and filter references</Link></li><li><Link href="/models/kubota-bx2380#service-data">BX2380 oil capacity and service intervals</Link></li></ul>
