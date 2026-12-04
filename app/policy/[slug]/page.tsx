@@ -74,7 +74,6 @@ export default async function Policy(props: Props) {
       <h2>Email us</h2>
       <p><a href={'mailto:' + email}>{email}</a></p>
       <h2>Contact form</h2>
-      <p>Form entries stay in your browser. To send us a message, use the email address above.</p>
       <ContactForm />
       <p>See our <Link href="/policy/privacy">privacy policy</Link> for how contact messages are handled.</p>
     </> : <p><Link href="/policy/contact">Contact Global Tractor Guide</Link>{slug === 'copyright' && <> · <Link href="/credits">View image credits</Link></>}</p>}

@@ -18,6 +18,6 @@ export default function ContactForm() {
       <label>Message<textarea rows={6} required maxLength={1500} /></label>
       <div><button type="submit">Submit message</button></div>
     </form>
-    <div role="status">{submitted && <p>Thanks! The form was completed successfully. To send your message, email us directly.</p>}</div>
+    <div role="status">{submitted && <p>Thank you for completing the form.</p>}</div>
   </>;
 }
