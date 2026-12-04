@@ -78,3 +78,16 @@ Kubota's US BX80 documents show different gross power figures for the BX2680 acr
 Indexing is on hold while the launch pages are strengthened. This pass adds worked examples and related resources across the five guides and five tools, plus buying and specification context for the BX2380, 1025R and MF 135.
 
 Remaining priorities are the other model profiles and the comparison pages. Check the original manufacturer or test source for any additional claims, preserve market and configuration scope, and confirm that each page helps the reader make a decision.
+
+### Priority model shortlist and checks
+
+The 1025R, BX2380, MF 135, 2025R, LX2620 and T25 remain priorities. The next four are BX2680, LX4020, WORKMASTER 35 and KIOTI CS2220H. This 4 December 2026 Ubersuggest sample helped select the additional models. Searches are US estimates per month, and CPC is in USD.
+
+| Query | Searches | SEO difficulty | CPC |
+| --- | ---: | ---: | ---: |
+| Kubota BX2680 | 1,600 | 16 | 1.44 |
+| Kubota LX4020 | 590 | 16 | 2.16 |
+| New Holland WORKMASTER 35 | 590 | 18 | 3.35 |
+| KIOTI CS2220 | 320 | 18 | 7.09 |
+
+The LX20 dimensions, early 2025R service capacities, US T25 dimensions and original MF 135 test context received a source-backed update. Keep loader rankings open until complete configuration and load-point evidence is available. The tractor loan calculator now supports two offers and financed fees. Review both production hostnames and the reviewed page inventory before turning on indexing.

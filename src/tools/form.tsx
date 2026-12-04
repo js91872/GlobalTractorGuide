@@ -29,8 +29,23 @@ export default function ToolForm({ id }: { id: ToolId }) {
     try {
       switch (id) {
         case 'tractor-loan': {
-          const value = loan(num('price'), num('apr'), num('term'));
-          setResult(['Monthly payment: ' + fmt.format(value.payment), 'Total interest: ' + fmt.format(value.interest), 'Total repayment: ' + fmt.format(value.total)]);
+          const fees = (name: string) => str(name) ? num(name) : 0;
+          const primaryFee = fees('fee');
+          if (!Number.isFinite(primaryFee) || primaryFee < 0) throw new Error('Enter a non-negative financed fee.');
+          const value = loan(num('price') + primaryFee, num('apr'), num('term'));
+          const rows = ['Monthly payment: ' + fmt.format(value.payment), 'Total interest: ' + fmt.format(value.interest), 'Total repayment: ' + fmt.format(value.total)];
+          const quoteFields = ['priceB', 'aprB', 'termB'];
+          if ([...quoteFields, 'feeB'].some((name) => str(name))) {
+            if (quoteFields.some((name) => !str(name))) throw new Error('Enter the amount, rate and term for offer B.');
+            const secondFee = fees('feeB');
+            if (!Number.isFinite(secondFee) || secondFee < 0) throw new Error('Enter a non-negative financed fee for offer B.');
+            const second = loan(num('priceB') + secondFee, num('aprB'), num('termB'));
+            rows.push('Offer B monthly payment: ' + fmt.format(second.payment),
+              'Offer B total interest: ' + fmt.format(second.interest),
+              'Offer B total repayment: ' + fmt.format(second.total),
+              'Difference in total repayment (B minus A): ' + fmt.format(second.total - value.total));
+          }
+          setResult(rows);
           break;
         }
         case 'tractor-horsepower': {
@@ -71,6 +86,17 @@ export default function ToolForm({ id }: { id: ToolId }) {
   return <>
     <form onSubmit={submit}>
       {fields.map((field) => <label key={field.name}>{field.label}<input name={field.name} type={field.kind ?? 'number'} min={field.kind ? undefined : field.min ?? 0} step={field.kind ? undefined : 'any'} required /></label>)}
+      {id === 'tractor-loan' && <>
+        <label>Offer A financed fee (optional)<input name="fee" type="number" min="0" step="any" /></label>
+        <details>
+          <summary>Compare a second financing offer</summary>
+          <p>Use the same currency. Exclude each separately entered fee from its financed amount.</p>
+          <label>Offer B financed amount<input name="priceB" type="number" min="0" step="any" /></label>
+          <label>Offer B annual percentage rate (%)<input name="aprB" type="number" min="0" step="any" /></label>
+          <label>Offer B term in months<input name="termB" type="number" min="1" step="any" /></label>
+          <label>Offer B financed fee (optional)<input name="feeB" type="number" min="0" step="any" /></label>
+        </details>
+      </>}
       {currentVariant && <label>Tractor and market<select name="variant" required defaultValue=""><option value="">Choose a configuration</option>{variants.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}</select></label>}
       <div><button type="submit">{currentVariant ? 'Look up data' : 'Calculate'}</button></div>
     </form>

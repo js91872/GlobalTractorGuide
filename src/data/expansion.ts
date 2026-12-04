@@ -2,6 +2,8 @@ import type { Market, Source, TractorModel, TractorVariant } from './schema.ts';
 
 const urls = {
   lx: ['Kubota USA', 'LX20 brochure', 'https://www.kubotausa.com/docs/default-source/brochure-sheets/3524_kubota_ktc_lx20_brochure_v9.pdf#page=16'],
+  lxDimensions: ['Kubota USA', 'LX20 brochure dimensions with R1 tyres', 'https://www.kubotausa.com/docs/default-source/brochure-sheets/3524_kubota_ktc_lx20_brochure_v9.pdf#page=17'],
+  deere2025Early: ['John Deere', '2025R capacities through HH100000', 'https://jdparts.deere.com/partsmkt/unsecured/document/english/checklst/2R_Series_Compact_Utility_Tractors_2025R_HH100000_2032R_GH100007.pdf#page=2'],
   t25: ['TYM USA', 'T25 North American technical specifications', 'https://www.tym.world/en-us/products/tractors/series-2/t25-na'],
   tym: ['TYM USA', 'T224, T254 and T264 technical specifications', 'https://mv.tym.world/en-us/products/tractors/series-1/t224'],
   nh: ['New Holland North America', 'WORKMASTER compact 35/40 brochure', 'https://assets.cnhindustrial.com/nhag/nar/en-us/assets/pdf/agricultural-tractors/workmaster-compact-tier-4b-brochure-us-en.pdf#page=4'],
@@ -10,9 +12,7 @@ const urls = {
   kioti2520: ['KIOTI Canada', 'CS2520H specifications', 'https://www.kioti.com/ca/en/products/tractors/cs/cs2520'],
   kioti2620: ['KIOTI Canada', 'CK2620 specifications', 'https://www.kioti.com/ca/en/products/tractors/ck/ck2620'],
   solis: ['Solis Tractors UK', 'UK compact tractor specifications', 'https://solistractors.co.uk/tractors/'],
-  mf135: ['Nebraska Tractor Test Laboratory', 'Nebraska Tractor Test Data 1973', 'https://govdocs.nebraska.gov/epubs/U2060/S001-1973.pdf#page=45'],
-  mf135Pto: ['TractorData', 'Massey Ferguson 135 results for Nebraska Test 895', 'https://www.tractordata.com/farm-tractors/000/7/4/743-massey-ferguson-135-tests.html'],
-
+  mf135: ['Nebraska Tractor Test Laboratory', 'Nebraska Tractor Test Data 1972, Test 895 summary', 'https://govdocs.nebraska.gov/epubs/U2060/S001-1972.pdf#page=43'],
 } as const;
 type SourceId = keyof typeof urls;
 export const expansionSources: Record<string, Source> = Object.fromEntries(Object.entries(urls).map(([id, [publisher, title, url]]) => [id, { id, publisher, title, url, reviewedOn: '2026-12-03' }]));
@@ -35,6 +35,9 @@ type Rating = {
   flow?: [number, string];
   wheelbase?: [number, string];
   width?: [number, string];
+  length?: [number, string];
+  height?: [number, string];
+  clearance?: [number, string];
   mass?: [number, string];
   tank?: number;
   emissions?: string;
@@ -66,6 +69,9 @@ function makeModel(manufacturerId: string, name: string, market: Market, sourceI
       dimensions: {
         wheelbase: r.wheelbase === undefined ? undefined : q(...r.wheelbase, 'Wheelbase'),
         width: r.width === undefined ? undefined : q(...r.width, 'Overall width'),
+        length: r.length === undefined ? undefined : q(...r.length, 'Overall length', 'With three-point hitch'),
+        height: r.height === undefined ? undefined : q(...r.height, 'Height to top of ROPS'),
+        clearance: r.clearance === undefined ? undefined : q(...r.clearance, 'Minimum ground clearance'),
         mass: r.mass === undefined ? undefined : q(...r.mass, 'Published weight', r.label),
       },
       capacities: r.tank === undefined ? undefined : [fact({ system: 'Fuel tank', capacity: { amount: r.tank, unit: 'L' } }, 'Fuel tank capacity')],
@@ -86,7 +92,7 @@ const workmaster = (name: string, gross: number, gear: number, hst: number, over
 const tym = (name: string, rating: Rating, overview: string) => makeModel('TYM', name, 'US', 'tym', overview, [{ ...rating, label: 'ROPS configuration', rear: 540 }]);
 
 export const expansionModels = [
-  makeModel('Kubota', 'LX2620', 'US', 'lx', 'The LX2620 brochure lists standard, cab and Special Utility versions with the same published PTO power. The cab uses a different engine suffix. Use the full variant code and installed equipment when identifying parts or matching attachments.', [
+  makeModel('Kubota', 'LX2620', 'US', 'lx', 'The LX2620 brochure lists standard, cab and Special Utility versions with the same published PTO power. The cab uses a different engine suffix and is heavier than the two open-station variants in the R1-tyre table. For a used tractor, check the suffix, fitted tyres and attachments before using the published dimensions to plan storage or transport.', [
     lx('LX2620HSD', 'D1305-E4-D36R', 23.3, 19.4), lx('LX2620HSDC', 'D1305-E4-D26Q', 23.3, 19.4), lx('LX2620SUHSD', 'D1305-E4-D36R', 23.3, 19.4),
   ]),
   makeModel('Kubota', 'LX3520', 'US', 'lx', 'The LX3520 narrow gear-drive variant has a different PTO rating from the HSD and cab configurations. Check the complete model suffix before using the tables to assess a rear-PTO implement.', [
@@ -99,14 +105,14 @@ export const expansionModels = [
   tym('T254', { label: '', model: 'Yanmar 3TNV80F', gross: 23.9, engineBasis: 'At 3,000 rpm', displacement: [1267, 'cc'], transmission: 'Two-range hydrostatic', lift: 1214, tank: 22, width: [1164, 'mm'], wheelbase: [1460, 'mm'], mass: [743, 'kg'] }, 'The T254 and T224 are both Series 1 tractors, but the published tables show different engines, wheelbases and fuel tank sizes. Use the T254-specific manual when checking fluid and service information.'),
   tym('T264', { label: '', model: 'TYM T1100N2', gross: 24, engineBasis: 'At 2,800 rpm', displacement: [1175, 'cc'], transmission: 'Two-range hydrostatic', lift: 1534, tank: 25, width: [1342, 'mm'], wheelbase: [1480, 'mm'], mass: [853, 'kg'] }, 'The Series 2 T264 is wider than the Series 1 T254 in TYM’s published comparison table. Check gates and transport dimensions against the actual tyre setup. Confirm the lift measurement point before comparing its hitch figure with another brand.'),
   makeModel('TYM', 'T25', 'US', 't25', 'The North American T25 specification gives a 50-inch overall width and 2,046-pound weight with ROPS. TYM publishes separate international figures with different dimensions and an engine suffix. Use the market-specific source when planning transport or ordering parts.', [
-    { label: 'North American ROPS configuration', model: 'Yanmar 3TNV80F', gross: 24.7, engineBasis: 'At 3,000 rpm', displacement: [1267, 'cc'], transmission: 'Two-range hydrostatic', rear: 540, lift: 1551.2, tank: 25, width: [50, 'in'], wheelbase: [61, 'in'], mass: [2046, 'lb with ROPS'] },
+    { label: 'North American ROPS configuration', model: 'Yanmar 3TNV80F', gross: 24.7, engineBasis: 'At 3,000 rpm', displacement: [1267, 'cc'], transmission: 'Two-range hydrostatic', rear: 540, lift: 1551.2, tank: 25, length: [102.8, 'in'], height: [91.3, 'in'], clearance: [10.2, 'in'], width: [50, 'in'], wheelbase: [61, 'in'], mass: [2046, 'lb with ROPS'] },
   ]),
   workmaster('Workmaster 35', 35, 29.7, 28, 'These figures apply to the Tier 4B WORKMASTER 35 brochure, distinct from the later WORKMASTER 35C. The brochure lists a standard mid-PTO on hydrostatic models and an optional one on gear versions. Check the equipment fitted to a used tractor.'),
   workmaster('Workmaster 40', 40, 34, 32, 'Use the transmission-specific PTO figure when shopping for a driven implement. The 40 and later 40C each have their own publication. Match the full model designation before selecting a loader, backhoe or manual.'),
   makeModel('John Deere', '1023E', 'CA', 'deere1023', 'The Canadian product listing identifies a limited Category 1 hitch and an open operator station. Its published lift rating is measured 24 inches behind the arms. Check saddle and driveline geometry if you intend to use an existing mounted implement.', [
     { label: 'Canadian open station', gross: 21.5, engineBasis: 'SAE J1995 gross at 3,200 rpm', pto: 16.2, transmission: 'Two-range hydrostatic', flow: [13.2, 'L/min'], lift: 344, liftUnit: 'kg', liftBasis: '24 in. behind link arms', mass: [656, 'kg shipping'] },
   ]),
-  makeModel('John Deere', '2025R', 'CA', 'deere2025', 'The Canadian listing distinguishes open-station and cab shipping weights. Check the quoted version and weigh the full transport combination with fuel, attachments and ballast before selecting a trailer.', [
+  makeModel('John Deere', '2025R', 'CA', 'deere2025', 'The Canadian listing distinguishes open-station and cab shipping weights. Check the quoted version and weigh the full transport combination with fuel, attachments and ballast before selecting a trailer. A separate Deere service publication lists approximate capacities for tractors through HH100000. Confirm that serial range before using the fluid figures below.', [
     { label: 'Canadian open station', gross: 23.9, engineBasis: 'SAE J1995 gross at 3,200 rpm', pto: 18.2, transmission: 'Two-range hydrostatic', flow: [13.4, 'L/min'], lift: 415, liftUnit: 'kg', liftBasis: '24 in. behind link arms', wheelbase: [1600, 'mm'], mass: [849, 'kg shipping'] },
   ]),
   makeModel('KIOTI', 'CS2520H', 'CA', 'kioti2520', 'The Canadian CS2520H specification lists independent rear and mid PTOs. A mid-mount implement needs the matching attachment mechanism, shaft configuration and speed even if the tractor has an available mid PTO.', [
@@ -127,4 +133,53 @@ export const expansionModels = [
 ];
 
 const mf135 = expansionModels.at(-1)!.variants[0];
-mf135.pto = { ratedPower: { value: { amount: 34.86, unit: 'PTO hp' }, sourceId: 'mf135Pto', locator: 'Nebraska Test 895, PTO performance', basis: 'Measured at rated PTO speed' } };
+mf135.pto = { ratedPower: { value: { amount: 34.86, unit: 'PTO hp' }, sourceId: 'mf135', locator: 'Test 895, standard PTO speed column', basis: 'Measured at 540 PTO rpm and 1,705 engine rpm' } };
+
+mf135.dimensions = { mass: { value: { amount: 5715, unit: 'lb' }, sourceId: 'mf135', locator: 'Test 895, chassis weight', basis: 'As tested' } };
+mf135.tyres = [{ value: { front: '6.00-16', rear: '14.9-24' }, sourceId: 'mf135', locator: 'Test 895, chassis tyres', basis: 'Four-ply tyres fitted to the test tractor' }];
+
+const lxDimensions: Record<string, [number, number, number, number, number, number]> = {
+  LX2620HSD: [101.8, 53.7, 88.4, 65.6, 14.6, 1775],
+  LX2620HSDC: [103.9, 53.7, 84.6, 65.6, 14.6, 2249],
+  LX2620SUHSD: [101.8, 53.7, 88.4, 65.6, 14.6, 1775],
+  LX3520DTN: [98.2, 39.4, 84, 61, 12.8, 2154],
+  LX3520HSD: [101.6, 53.7, 88.4, 66.7, 8.9, 2191],
+  LX3520HSDC: [101.6, 53.7, 85.6, 66.7, 8.9, 2624],
+  LX3520SUHSDC: [101.6, 53.7, 85.6, 66.7, 12.8, 2590],
+  LX4020HSD: [101.6, 53.7, 88.2, 66.7, 8.9, 2191],
+  LX4020HSDC: [101.6, 53.7, 85.6, 66.7, 8.9, 2624],
+};
+for (const model of expansionModels) {
+  for (const variant of model.variants) {
+    const dimensions = lxDimensions[variant.name];
+    if (!dimensions) continue;
+    const [length, width, height, wheelbase, clearance, mass] = dimensions;
+    const dimension = (amount: number, unit: string, label: string, condition?: string) => ({
+      value: { amount, unit }, sourceId: 'lxDimensions', locator: variant.name + ' · ' + label,
+      basis: condition ? 'R1 tyres, ' + condition : 'R1 tyres',
+    });
+    variant.dimensions = {
+      length: dimension(length, 'in', 'Overall length', 'without three-point hitch'),
+      width: dimension(width, 'in', 'Overall width', 'minimum tread'),
+      height: dimension(height, 'in', 'Overall height'),
+      wheelbase: dimension(wheelbase, 'in', 'Wheelbase'),
+      clearance: dimension(clearance, 'in', 'Ground clearance'),
+      mass: dimension(mass, 'lb', 'Published weight'),
+    };
+  }
+}
+
+expansionModels.find(({ slug }) => slug === 'john-deere-2025r')!.variants.push({
+  id: 'ca-hh100000-service', name: 'Early tractor service guide · through HH100000', market: 'CA',
+  capacities: ([
+    ['Fuel tank', 23],
+    ['Coolant', 3.2],
+    ['Engine oil with filter', 3.2],
+    ['Transmission and hydraulic system', 13.1],
+    ['Front axle', 3.4],
+  ] as const).map(([system, amount]) => ({
+    value: { system, capacity: { amount, unit: 'L' } },
+    sourceId: 'deere2025Early', locator: '2025R capacities, PDF p. 2',
+    basis: 'Approximate, guide applies through HH100000',
+  })),
+});

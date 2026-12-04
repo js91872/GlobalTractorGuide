@@ -39,7 +39,7 @@ test('preview has no broken internal links and blocks indexing', async ({ page, 
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(new URL(canonical ?? '').href).toBe(new URL(path.split('?')[0], 'https://globaltractorguide.com').href);
-    const links = await page.locator('a[href^="/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!));
+    const links = await page.locator('a[href^="/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!.split('#')[0]));
     pending.push(...links);
   }
   expect(checked.size).toBe(74);
@@ -65,12 +65,12 @@ for (const [name, width, height] of [['desktop', 1440, 1000], ['mobile', 390, 84
 
 test('invalid loan term shows an error and clears the prior result', async ({ page }) => {
   await page.goto('/tools/tractor-loan');
-  await page.getByLabel('Financed amount').fill('12000');
-  await page.getByLabel('Annual percentage rate (%)').fill('0');
-  await page.getByLabel('Term in months').fill('12');
+  await page.getByLabel('Financed amount', { exact: true }).fill('12000');
+  await page.getByLabel('Annual percentage rate (%)', { exact: true }).fill('0');
+  await page.getByLabel('Term in months', { exact: true }).fill('12');
   await page.getByRole('button', { name: 'Calculate' }).click();
   await expect(page.getByRole('status')).toContainText('1,000');
-  await page.getByLabel('Term in months').fill('12.5');
+  await page.getByLabel('Term in months', { exact: true }).fill('12.5');
   await page.getByRole('button', { name: 'Calculate' }).click();
   await expect(page.getByRole('main').getByRole('alert')).toContainText('1 to 600 months');
   await expect(page.getByRole('status', { includeHidden: true })).toBeEmpty();
@@ -99,4 +99,19 @@ test('tablet layout fits the viewport', async ({ page }) => {
   await page.goto('/');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(820);
   await page.screenshot({ path: 'docs/screenshots/tablet-home.jpg', fullPage: true, quality: 86 });
+});
+
+test('tractor loan compares two quotes with a financed fee', async ({ page }) => {
+  await page.goto('/tools/tractor-loan');
+  await page.getByLabel('Financed amount', { exact: true }).fill('12000');
+  await page.getByLabel('Annual percentage rate (%)', { exact: true }).fill('0');
+  await page.getByLabel('Term in months', { exact: true }).fill('12');
+  await page.getByText('Compare a second financing offer').click();
+  await page.getByLabel('Offer B financed amount').fill('12000');
+  await page.getByLabel('Offer B annual percentage rate (%)').fill('0');
+  await page.getByLabel('Offer B term in months').fill('24');
+  await page.getByLabel('Offer B financed fee').fill('240');
+  await page.getByRole('button', { name: 'Calculate' }).click();
+  await expect(page.getByRole('status')).toContainText('Offer B monthly payment: 510');
+  await expect(page.getByRole('status')).toContainText('Difference in total repayment (B minus A): 240');
 });

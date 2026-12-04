@@ -41,7 +41,7 @@ export const guides = {
       ["Example: resolving two figures for the same system", "Imagine a data sheet marked 8 L and a manual marked 6 L for a routine refill. Before ordering fluid, verify the market, transmission or engine, and the condition attached to each figure. One could describe a dry assembly while the other describes a routine drain and refill. If both sources claim to describe the same procedure, record the discrepancy and refer it to the manufacturer. Use the quantity and level-check procedure in the manual confirmed for your serial number."],
       ['What to record before ordering fluids', 'Write down the fluid system, quantity, unit, manufacturer specification and fill condition. Preserve qualifiers such as with filter, excluding the reserve tank, or initial fill. If the manual shows one shared transmission and hydraulic circuit, record the way the manufacturer describes that system. Keep the specified refill quantity separate from the number and size of containers you plan to buy.'],
     ],
-    related: [["/tools/service-lookup","Look up documented fluid capacities"],["/models/kubota-bx2380","See how capacities are sourced on the BX2380 profile"]],
+    related: [["/tools/service-lookup","Look up documented fluid capacities"],["/models/kubota-bx2380","See how capacities are sourced on the BX2380 profile"], ["/models/john-deere-2025r","Check early 2025R capacities by serial range"]],
     source: 'https://www.kubotausa.com/equipment-series/bx-series',
   },
   'identify-tractor-filters': {
@@ -56,7 +56,7 @@ export const guides = {
       ["What to include in a parts enquiry", "For a used tractor with an unfamiliar filter fitted, give the supplier the tractor model, complete serial number, engine or transmission variant, and the filtration system you are servicing. Include the existing filter markings and a photo of the assembly as supporting evidence. Ask for the current catalogue part number, whether the seal is supplied separately, and any serial breakpoint. Record the confirmed number against the actual machine so that the next order can be checked against the same evidence."],
       ['Why the old filter number may differ', 'If the number on the used filter differs from the current parts diagram, check whether the installed filter is from another brand, whether the manufacturer superseded the original number, and whether the assembly on the tractor matches the diagram. Keep a record of the number confirmed for your tractor and its source. Verify the same fitment again before ordering a service kit.'],
     ],
-    related: [["/guides/find-the-operator-manual","Find the correct publication for your tractor"],["/guides/read-a-service-schedule","Record filter changes in your service log"]],
+    related: [["/guides/find-the-operator-manual","Find the correct publication for your tractor"],["/guides/read-a-service-schedule","Record filter changes in your service log"], ["/models/john-deere-1025r#service-data","See serial-scoped 1025R filter references"]],
     source: 'https://agriculture.newholland.com/en-us/nar/services-and-solutions/compact-tractor-resources',
   },
   'document-implement-fit': {
