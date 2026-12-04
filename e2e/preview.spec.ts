@@ -143,7 +143,7 @@ test('matches Deere service guides by PIN and clears results when the input chan
   await expect(page.getByRole('status')).toContainText('Engine oil with filter: 3.2 L');
   await pin.fill('unknown');
   await page.getByRole('button', { name: 'Look up data' }).click();
-  await expect(page.getByRole('alert')).toContainText('does not match');
+  await expect(page.getByRole('alert').filter({ hasText: 'does not match' })).toBeVisible();
   await expect(page.getByRole('status')).toBeEmpty();
 });
 

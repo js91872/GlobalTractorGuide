@@ -86,8 +86,10 @@ export default function ToolForm({ id }: { id: Exclude<ToolId, 'tractor-recall-l
             ? [{ title: 'Find the matching John Deere operator manual', url: 'https://www.deere.com/en-us/parts-owner-support/manuals-training' }]
             : [];
           setMatchedConfiguration(selected.label);
-          setManualLinks([...(manuals?.map(({ value }) => value) ?? []), ...deerePublications]);
-          setReferenceIds([...new Set([...(capacities ?? []), ...(service ?? []), ...(filters ?? []), ...(manuals ?? [])].map(({ sourceId }) => sourceId))]);
+          const operatorManuals = [...(manuals?.map(({ value }) => value) ?? []), ...deerePublications];
+          setManualLinks(operatorManuals);
+          const evidenceIds = [...(capacities ?? []), ...(service ?? []), ...(filters ?? [])].map(({ sourceId }) => sourceId);
+          setReferenceIds([...new Set(evidenceIds)].filter((sourceId) => !operatorManuals.some(({ url }) => url === sources[sourceId].url)));
           setResult([
             ...(capacities?.map(({ value, basis }) => value.system + ': ' + fmt.format(value.capacity.amount) + ' ' + value.capacity.unit + (basis ? ' · ' + basis : '')) ?? ['Verified fluid capacities unavailable.']),
             ...(filters?.map(({ value }) => value.system + ' filter: ' + value.partNumber + (value.serialApplicability ? ' · ' + value.serialApplicability : '')) ?? []),
