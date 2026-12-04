@@ -14,22 +14,24 @@ async function getModel({ params }: Props) {
 export async function generateMetadata(props: Props) {
   const model = await getModel(props);
   const serviceDescription: Record<string, string> = {
+    'john-deere-1026r': 'John Deere 1026R fluid capacities, OEM filter numbers and service intervals for the HJ200000 and HJ200001 serial groups.',
     'john-deere-1025r': 'John Deere 1025R engine and PTO specs, plus oil capacity, service intervals and filter numbers for HJ100001 and later.',
     'kubota-bx2380': 'Kubota BX2380 US specifications, including PTO power, dimensions, engine oil capacity with filter and operator manual service intervals.',
   };
-  return { title: model.manufacturerId + ' ' + model.name + ' specifications', description: serviceDescription[model.slug] ?? 'Compare sourced engine, PTO, transmission and maintenance information for the ' + model.manufacturerId + ' ' + model.name + '.', alternates: { canonical: '/models/' + model.slug } };
+  return { title: model.manufacturerId + ' ' + model.name + (model.slug === 'john-deere-1026r' ? ' service specs and filters' : ' specifications'), description: serviceDescription[model.slug] ?? 'Compare sourced engine, PTO, transmission and maintenance information for the ' + model.manufacturerId + ' ' + model.name + '.', alternates: { canonical: '/models/' + model.slug } };
 }
 export default async function Model(props: Props) {
   const model = await getModel(props);
+  const serviceVariant = model.variants.find(({ service }) => service?.length);
   const related = comparisons.filter(({ first, second }) => first === model || second === model);
   return <article className="catalogue">
     <Breadcrumb section="models" label="Models" title={model.manufacturerId + ' ' + model.name} slug={model.slug} />
     <h1>{model.manufacturerId} {model.name}</h1>
     {model.overview && <p>{model.overview}</p>}
-    {['john-deere-1025r', 'john-deere-2025r'].includes(model.slug) && <p><Link href="/tools/service-lookup">Find filters and fluids by tractor PIN</Link></p>}
+    {['john-deere-1023e', 'john-deere-1025r', 'john-deere-1026r', 'john-deere-2025r'].includes(model.slug) && <p><Link href="/tools/service-lookup">Find filters and fluids by tractor PIN</Link></p>}
     {['john-deere-1023e', 'john-deere-1025r', 'john-deere-2025r'].includes(model.slug) && <p><Link href="/tools/tractor-recall-lookup">Check U.S. recall notices</Link></p>}
     <p>Specifications are listed by market and configuration. Verify that the referenced publication applies to your machine before ordering parts or planning service.</p>
-    {model.variants.some((variant) => variant.service?.length) && <p><a href="#service-data">Jump to fluid capacities and service</a></p>}
+    {serviceVariant && <p><a href="#service-data">Jump to fluid capacities and service</a></p>}
     {model.variants.map((variant) => {
       const entries = specs.map(([label, read]) => ({ label, evidence: read(variant) }));
       const references = [
@@ -40,7 +42,7 @@ export default async function Model(props: Props) {
         ...(variant.manuals ?? []).map(({ sourceId }) => sourceId),
         ...(variant.implements ?? []).map(({ sourceId }) => sourceId),
       ];
-      return <section className="catalogue-section" key={variant.id} id={variant.service?.length ? 'service-data' : undefined}>
+      return <section className="catalogue-section" key={variant.id} id={variant === serviceVariant ? 'service-data' : undefined}>
         <h2>{marketLabel(variant.market)} · {variant.name}</h2>
         {entries.some(({ evidence }) => evidence) && <table className="spec-table"><thead><tr><th scope="col">Specification</th><th scope="col">Published value</th></tr></thead><tbody>
           {entries.map(({ label, evidence }) => <tr key={label}><th scope="row">{label}</th><td><SpecValue evidence={evidence} /></td></tr>)}
@@ -48,7 +50,7 @@ export default async function Model(props: Props) {
         {!!variant.capacities?.length && <>
           <h3>Fluid capacities</h3>
           <table className="spec-table"><thead><tr><th scope="col">System</th><th scope="col">Published capacity</th></tr></thead>
-            <tbody>{variant.capacities.map((evidence) => <tr key={evidence.value.system}><th scope="row">{evidence.value.system}</th><td><SpecValue evidence={{ ...evidence, value: evidence.value.capacity }} /></td></tr>)}</tbody>
+            <tbody>{variant.capacities.map((evidence) => <tr key={evidence.value.system}><th scope="row">{evidence.value.system}</th><td><SpecValue evidence={{ ...evidence, value: evidence.value.capacity, basis: [evidence.value.specification, evidence.basis].filter(Boolean).join(' · ') }} /></td></tr>)}</tbody>
           </table>
         </>}
         {!!variant.service?.length && <>
@@ -60,7 +62,7 @@ export default async function Model(props: Props) {
         {!!variant.filters?.length && <>
           <h3>Filter part numbers</h3>
           <table className="spec-table"><thead><tr><th scope="col">Filter</th><th scope="col">Part number and applicability</th></tr></thead><tbody>
-            {variant.filters.map((evidence) => <tr key={evidence.value.system}><th scope="row">{evidence.value.system}</th><td><SpecValue evidence={{ ...evidence, value: evidence.value.partNumber, basis: evidence.value.serialApplicability }} /></td></tr>)}
+            {variant.filters.map((evidence) => <tr key={evidence.value.system + evidence.value.partNumber}><th scope="row">{evidence.value.system}</th><td><SpecValue evidence={{ ...evidence, value: evidence.value.partNumber, basis: evidence.value.serialApplicability }} /></td></tr>)}
           </tbody></table>
         </>}
         {variant.manuals?.map(({ value }) => <p key={value.url}><a href={value.url}>{value.title}</a></p>)}

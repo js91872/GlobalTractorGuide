@@ -4,6 +4,10 @@ import { serviceVariantForPin } from '../src/tools/tractor-pin.ts';
 import { recallRangeMatch, recallsForModel } from '../src/tools/recalls.ts';
 
 test('maps only the supported PIN series across documented Deere guide boundaries', () => {
+  assert.equal(serviceVariantForPin('1023E', 'HJ100000'), 'john-deere-1023e/hj100000-service');
+  assert.equal(serviceVariantForPin('1023E', '1LV1023ECHK100001'), null);
+  assert.equal(serviceVariantForPin('1026R', 'HJ200000'), 'john-deere-1026r/hj200000-service');
+  assert.equal(serviceVariantForPin('1026R', 'HJ200001'), 'john-deere-1026r/hj200001-service');
   assert.equal(serviceVariantForPin('1025R', 'hj100000'), 'john-deere-1025r/hj100000-service');
   assert.equal(serviceVariantForPin('1025R', '1LV1025RLHJ100001'), 'john-deere-1025r/hj100001-service');
   assert.equal(serviceVariantForPin('2025R', 'HH100000'), 'john-deere-2025r/ca-hh100000-service');

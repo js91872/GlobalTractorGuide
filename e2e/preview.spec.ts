@@ -19,6 +19,8 @@ for (const [slug, values, result] of examples) {
 
 test('service lookup labels absent schedules and returns recorded capacity', async ({ page }) => {
   await page.goto('/tools/service-lookup');
+  await page.getByLabel('Tractor brand').selectOption('Kubota');
+  await page.getByRole('combobox', { name: 'Tractor model', exact: true }).selectOption('kubota-bx2380');
   await page.getByLabel('Tractor and market').selectOption('kubota-bx2380/us-brochure');
   await page.getByRole('button', { name: 'Look up data' }).click();
   await expect(page.getByRole('status')).toContainText('Fuel tank: 25 L');
@@ -26,7 +28,7 @@ test('service lookup labels absent schedules and returns recorded capacity', asy
   await page.getByLabel('Tractor and market').selectOption('kubota-bx2380/us-operator-manual');
   await page.getByRole('button', { name: 'Look up data' }).click();
   await expect(page.getByRole('status')).toContainText('first service at 50 hours');
-  await expect(page.getByRole('link', { name: /BX1880.*operator manual/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /BX1880.*U.S. operator manual/ })).toBeVisible();
 });
 
 test('preview has no broken internal links and blocks indexing', async ({ page, request }) => {
@@ -42,7 +44,7 @@ test('preview has no broken internal links and blocks indexing', async ({ page, 
     const links = await page.locator('a[href^="/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!.split('#')[0]));
     pending.push(...links);
   }
-  expect(checked.size).toBe(75);
+  expect(checked.size).toBe(76);
   expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
   expect(await (await request.get('/sitemap.xml')).text()).not.toContain('<loc>');
   expect((await request.get('/tools/unlisted')).status()).toBe(404);
@@ -91,7 +93,7 @@ test('homepage search and catalogue filters return the correct models', async ({
   await page.goto('/models?q=unmatched-model');
   await expect(page.getByText('0 models found')).toBeVisible();
   await page.getByRole('link', { name: 'Clear filters' }).click();
-  await expect(page.getByText('31 models found')).toBeVisible();
+  await expect(page.getByText('32 models found')).toBeVisible();
 });
 
 test('tablet layout fits the viewport', async ({ page }) => {
@@ -129,6 +131,8 @@ test('contact form confirms a valid submission without sending a message', async
 
 test('matches Deere service guides by PIN and clears results when the input changes', async ({ page }) => {
   await page.goto('/tools/service-lookup');
+  await page.getByLabel('Tractor brand').selectOption('John Deere');
+  await page.getByRole('combobox', { name: 'Tractor model', exact: true }).selectOption('john-deere-2025r');
   await page.getByLabel('Tractor and market').selectOption('pin/2025R');
   const pin = page.getByLabel('Tractor PIN or eight-character serial suffix');
   await pin.fill('1LV2025RCHH100001');
@@ -158,4 +162,32 @@ test('recall lookup links to manufacturer confirmation and handles uncovered mod
   await model.selectOption('other');
   await expect(page.getByRole('status')).toContainText('No matching notice in our records');
   await expect(page.getByRole('status')).not.toContainText('24-377');
+});
+
+
+test('service lookup filters configurations by brand and model and supports expanded coverage', async ({ page }) => {
+  await page.goto('/tools/service-lookup');
+  const brand = page.getByLabel('Tractor brand');
+  const model = page.getByRole('combobox', { name: 'Tractor model', exact: true });
+  const configuration = page.getByLabel('Tractor and market');
+  await expect(model).toBeDisabled();
+  await brand.selectOption('Kubota');
+  for (const [slug, capacity] of [['kubota-bx1880', '3'], ['kubota-bx2380', '3.3'], ['kubota-bx2680', '4']]) {
+    await model.selectOption(slug);
+    await expect(configuration.locator('option[value^="pin/"]')).toHaveCount(0);
+    await configuration.selectOption(slug + '/us-operator-manual');
+    await page.getByRole('button', { name: 'Look up data' }).click();
+    await expect(page.getByRole('status')).toContainText('Engine oil with filter: ' + capacity + ' L');
+  }
+  await brand.selectOption('John Deere');
+  await expect(configuration).toBeDisabled();
+  await expect(page.locator('.results')).toBeEmpty();
+  for (const [name, serial] of [['1023E', 'HJ100001'], ['1026R', 'HJ200001']]) {
+    await model.selectOption('john-deere-' + name.toLowerCase());
+    await configuration.selectOption('pin/' + name);
+    await page.getByLabel('Tractor PIN or eight-character serial suffix').fill(serial);
+    await page.getByRole('button', { name: 'Look up data' }).click();
+    await expect(page.getByRole('status')).toContainText('Engine oil filter: M806418');
+    await expect(page.getByRole('status')).toContainText('JJ' + (name === '1023E' ? '117914' : '202259'));
+  }
 });

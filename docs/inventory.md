@@ -2,14 +2,14 @@
 
 | Content | Routes |
 | --- | ---: |
-| Source-backed tractor model profiles | 31 |
+| Source-backed tractor model profiles | 32 |
 | Side-by-side comparisons | 10 |
 | Maintenance and documentation guides | 5 |
-| Interactive calculators and lookup tools | 5 |
+| Interactive calculators and lookup tools | 6 |
 | Model-specific operator manual entries | 4 |
 | Manufacturer publication portals | 4 |
 
-The 51 model, comparison, guide and tool pages exclude directories, legal pages and the separate manual index.
+The 53 model, comparison, guide and tool pages exclude directories, legal pages and the separate manual index.
 
 ## Model profiles
 
@@ -18,7 +18,7 @@ The 51 model, comparison, guide and tool pages exclude directories, legal pages 
 | Kubota | BX1880, BX2380, BX2680, BX23S, L2502, L3302, L3902, L4802, LX2620, LX3520, LX4020 |
 | Massey Ferguson | GC1723E, GC1725M, 135 diesel Nebraska test configuration |
 | Case IH | Farmall 35C, Farmall 40C |
-| John Deere | 1025R, 1023E, 2025R |
+| John Deere | 1023E, 1025R, 1026R, 2025R |
 | KIOTI | CS2220H, CS2520H, CK2620 |
 | Mahindra | eMax 20S |
 | New Holland | WORKMASTER 35, WORKMASTER 40 |

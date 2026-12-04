@@ -1,9 +1,12 @@
 import type { Source, TractorModel, Evidence, Quantity } from './schema';
 import { expansionModels, expansionSources } from "./expansion.ts";
 
+import { deereCompactService, deereCompactSources } from './deere-compact-service.ts';
+
 const reviewedOn = '2026-12-03';
 export const sources: Record<string, Source> = {
   ...expansionSources,
+  ...deereCompactSources,
   kubotaL: { id: 'kubotaL', publisher: 'Kubota USA', title: 'L02 series brochure', url: 'https://www.kubotausa.com/docs/default-source/brochure-sheets/l02-brochure94d1fc18-71d8-40e0-b75a-1b8f1a52a115.pdf#page=3', reviewedOn },
   deereServiceEarly: { id: 'deereServiceEarly', publisher: 'John Deere', title: '1025R worldwide replacement parts guide through HJ100000', url: 'https://www.deere.com/assets/pdfs/region-4/rpg-parts/1025r%28till-hj100000%29-cut-rpg.pdf', reviewedOn: '2026-12-04' },
   deereService: { id: 'deereService', publisher: 'John Deere', title: '1025R replacement parts and capacities, HJ100001 onward', url: 'https://www.deere.com/assets/pdfs/common/qrg/1025r%28post-hj100001%29-cut-rpg.pdf', edition: 'Worldwide edition, June 2022', reviewedOn: '2026-12-04' },
@@ -12,7 +15,7 @@ export const sources: Record<string, Source> = {
   kiotiCA: { id: 'kiotiCA', publisher: 'KIOTI Canada', title: 'CS2220H Canadian specifications', url: 'https://www.kioti.com/ca/en/products/tractors/cs/cs2220', reviewedOn },
   mahindraManual: { id: 'mahindraManual', publisher: 'Mahindra USA', title: 'eMax 20S operator manual', url: 'https://www.mahindrausa.com/wp-content/uploads/2024/03/eMax-20S-Operator-Manual_compressed-1.pdf', edition: 'Appendix §10.1, printed p. 77', reviewedOn },
   kubota: { id: 'kubota', publisher: 'Kubota USA', title: 'BX series brochure', url: 'https://www.kubotausa.com/docs/default-source/brochure-sheets/bx-series-brochure.pdf#page=13', edition: 'US brochure, specifications page', reviewedOn },
-  kubotaManual: { id: 'kubotaManual', publisher: 'Kubota', title: 'BX1880 / BX2380 / BX2680 operator manual', url: 'https://media.kubota.io/uploads/BX1880-BX2380-BX2680-Tractor-Operator-Manual.pdf', edition: 'Operator manual, printed p. 71', reviewedOn },
+  kubotaManual: { id: 'kubotaManual', publisher: 'Kubota Corporation', title: 'BX1880 / BX2380 / BX2680 U.S. operator manual', url: 'https://www.gartontractor.com/resources/manuals/kubota-bx1880-bx2380-bx2680-k2871-7131-8-operator-manual', edition: 'U.S. ROPS edition K2871-7131-8', reviewedOn: '2026-12-04' },
   mf: { id: 'mf', publisher: 'Massey Ferguson', title: 'US subcompact specifications', url: 'https://www.masseyferguson.com/en_us/products/tractors/sub-compact/', reviewedOn },
   case: { id: 'case', publisher: 'Case IH', title: 'Farmall Compact brochure', url: 'https://assets.cnhindustrial.com/caseih/NAFTA/NAFTAASSETS/Products/Tractors/Farmall-C-Compact-Series/Brochures/CIH22041801_Farmall_Compact_Series_Brochure_Pages.pdf#page=30', edition: 'CIH22041801', reviewedOn },
 };
@@ -49,19 +52,21 @@ const kubota: TractorModel[] = [
     capacities: [{ value: { system: 'Fuel tank', capacity: { amount: 25, unit: 'L' } }, sourceId: 'kubota', locator: 'Fuel tank capacity' }],
   }, ...(['BX1880', 'BX2380', 'BX2680'].includes(name) ? [{
     id: 'us-operator-manual',
-    capacities: [
-      ['Engine oil with filter', name === 'BX1880' ? 3 : name === 'BX2680' ? 4 : 3.3, 'Printed p. 88'],
-      ['Coolant including recovery tank', name === 'BX1880' ? 2.9 : name === 'BX2680' ? 3.3 : 3.1, 'Printed p. 93'],
-      ['Transmission case', 11.3, 'Printed pp. 73, 90'],
-      ['Front axle case', 3.6, 'Printed pp. 73, 91'],
-    ].map(([system, amount, locator]) => ({ value: { system: String(system), capacity: { amount: Number(amount), unit: 'L' } }, sourceId: 'kubotaManual', locator: String(locator) })),
-    name: 'Operator manual schedule (confirm edition)', market: 'US' as const,
+    capacities: ([
+      ['Fuel tank', 25, 'Printed p. 74', undefined],
+      ['Engine oil with filter', name === 'BX1880' ? 3 : name === 'BX2680' ? 4 : 3.3, 'Printed pp. 74, 89', undefined],
+      ['Coolant including recovery tank', name === 'BX1880' ? 2.9 : name === 'BX2680' ? 3.3 : 3.1, 'Printed p. 74', undefined],
+      ['Transmission case', 11.3, 'Printed p. 74', 'Kubota Super UDT-2'],
+      ['Front axle case', 3.6, 'Printed p. 74', 'Kubota Super UDT-2 or SAE 80–SAE 90 gear oil'],
+    ] as const).map(([system, amount, locator, specification]) => ({ value: { system, capacity: { amount, unit: 'L' }, specification }, sourceId: 'kubotaManual', locator })),
+    name: 'U.S. ROPS operator manual · K2871-7131-8', market: 'US' as const,
     service: [
-      { value: { task: 'Engine oil and filter change', hours: 50, firstService: true }, sourceId: 'kubotaManual', locator: 'Printed p. 71, items 1–2' },
-      { value: { task: 'Engine oil and filter change', hours: 200 }, sourceId: 'kubotaManual', locator: 'Printed p. 71, items 1–2; see *1 and calendar schedule' },
-      { value: { task: 'Transmission fluid change', hours: 400 }, sourceId: 'kubotaManual', locator: 'Printed p. 71, item 4' },
+      { value: { task: 'Engine oil and filter change', hours: 50, firstService: true }, sourceId: 'kubotaManual', locator: 'Printed p. 73, items 1–2' },
+      { value: { task: 'Engine oil change', hours: 200, months: 12 }, sourceId: 'kubotaManual', locator: 'Printed p. 89, engine oil' },
+      { value: { task: 'Engine oil filter replacement', hours: 200 }, sourceId: 'kubotaManual', locator: 'Printed pp. 73, 89, engine oil filter' },
+      { value: { task: 'Transmission fluid change', hours: 400 }, sourceId: 'kubotaManual', locator: 'Printed p. 73, item 4' },
     ],
-    manuals: [{ value: { title: sources.kubotaManual.title, url: sources.kubotaManual.url }, sourceId: 'kubotaManual', locator: 'Service intervals, printed p. 71' }],
+    manuals: [{ value: { title: sources.kubotaManual.title, url: sources.kubotaManual.url }, sourceId: 'kubotaManual', locator: 'Service intervals, printed pp. 73–74' }],
   }] : [])],
 }));
 
@@ -219,6 +224,14 @@ const modelNotes: Record<string, string> = {
   'mahindra-emax-20s': 'Mahindra’s operator manual gives the lift rating at both the link ends and 24 inches behind them. Use the figure at the applicable measurement point when comparing with another tractor.',
 };
 
-export const researchModels: TractorModel[] = [...kubota, ...kubotaL, ...mf, ...caseIH, ...additional, ...expansionModels].map((model) => ({
-  ...model, overview: model.overview ?? modelNotes[model.slug],
+const deere1026: TractorModel = {
+  slug: 'john-deere-1026r', manufacturerId: 'John Deere', name: '1026R',
+  overview: 'Compare the Deere service guides for the 1026R at HJ200000 and HJ200001. The later guide lists another change in air filter fitment at JJ202259, so confirm the full serial number before ordering.',
+  variants: deereCompactService('1026R'),
+};
+
+export const researchModels: TractorModel[] = [...kubota, ...kubotaL, ...mf, ...caseIH, ...additional, ...expansionModels, deere1026].map((model) => ({
+  ...model,
+  variants: model.slug === 'john-deere-1023e' ? [...model.variants, ...deereCompactService('1023E')] : model.variants,
+  overview: model.overview ?? modelNotes[model.slug],
 }));
