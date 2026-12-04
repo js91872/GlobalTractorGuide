@@ -144,7 +144,7 @@ test('matches Deere service guides by PIN and clears results when the input chan
   await pin.fill('unknown');
   await page.getByRole('button', { name: 'Look up data' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'does not match' })).toBeVisible();
-  await expect(page.getByRole('status')).toBeEmpty();
+  await expect(page.locator('.results')).toBeEmpty();
 });
 
 test('recall lookup links to manufacturer confirmation and handles uncovered models', async ({ page }) => {
