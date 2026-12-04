@@ -30,3 +30,64 @@ Kubota's US BX80 documents show different gross power figures for the BX2680 acr
 - [Kubota US BX80 series](https://www.kubotausa.com/equipment-series/bx-series)
 - [New Holland compact manuals and resources](https://agriculture.newholland.com/en-us/nar/services-and-solutions/compact-tractor-resources)
 - [Massey Ferguson US subcompact tractor specifications](https://www.masseyferguson.com/en_us/products/tractors/sub-compact/)
+
+## Preview progress
+
+- [x] Build the strict TypeScript application, static page templates and evidence schema.
+- [x] Implement five calculator and lookup interfaces.
+- [x] Record initial technical evidence for eight US-market tractors.
+- [x] Add five starter guides, project information and draft legal pages.
+- [x] Add build and test CI, an isolated release script, and an Nginx example.
+- [ ] Finish comprehensive guides, model profiles and comparisons before launch.
+- [ ] Verify multiple markets, confirm manual applicability and review every published citation.
+- [ ] Verify a production-ready indexable sitemap, full site accessibility and the release procedure.
+
+## Approved homepage design update
+
+- [x] Apply the approved layout to the homepage and share its visual identity across the resource sections.
+- [x] Add licensed tractor photography, image credits, and a manufacturer strip with functional filters.
+- [x] Add model search, source-backed preview model profiles, comparative tables, and the manual directory.
+- [x] Keep five working tools and preserve the engineering and release checks.
+- [ ] Complete 15 additional model profiles and deepen existing profiles and maintenance guides.
+- [ ] Expand Canadian and UK references and independently check ratings, variants, filters, manuals, and intervals.
+- [ ] Complete remaining logo sourcing, launch metadata, production sitemap and staging release/rollback rehearsal.
+
+## Full-site release candidate
+
+- [x] Build 31 model profiles with source references across US, Canadian and UK configurations.
+- [x] Complete ten curated comparisons, five guides, five tools and a manufacturer manual directory.
+- [x] Add breadcrumb schema, canonical URLs and a production sitemap gated by explicit indexing configuration.
+- [x] Add data integrity tests for the source catalogue and published comparisons.
+- [ ] Confirm the final technical review of service data and remaining model-specific parts and serial coverage.
+- [ ] Confirm final legal copy, public contact destination and outstanding official logo sourcing.
+- [ ] Obtain authorization and verify DNS, TLS, Nginx and PM2 on the intended VPS before publishing.
+
+### Additional Ubersuggest checks
+
+| Query | Market | Monthly searches | SEO difficulty |
+| --- | --- | ---: | ---: |
+| Kubota LX2620 | United States | 1,000 | 13 |
+| TYM T25 | United States | 1,000 | 18 |
+| WORKMASTER 35 | United States | 140 | 19 |
+| John Deere 2025R | Canada | 720 | 16 |
+| KIOTI CK2620 | Canada | 260 | 21 |
+| Solis 26 | United Kingdom | 110 | 10 |
+
+## Pre-indexing editorial pass
+
+Indexing is on hold while the launch pages are strengthened. This pass adds worked examples and related resources across the five guides and five tools, plus buying and specification context for the BX2380, 1025R and MF 135.
+
+Remaining priorities are the other model profiles and the comparison pages. Check the original manufacturer or test source for any additional claims, preserve market and configuration scope, and confirm that each page helps the reader make a decision.
+
+### Priority model shortlist and checks
+
+The 1025R, BX2380, MF 135, 2025R, LX2620 and T25 remain priorities. The next four are BX2680, LX4020, WORKMASTER 35 and KIOTI CS2220H. This 4 December 2026 Ubersuggest sample helped select the additional models. Searches are US estimates per month, and CPC is in USD.
+
+| Query | Searches | SEO difficulty | CPC |
+| --- | ---: | ---: | ---: |
+| Kubota BX2680 | 1,600 | 16 | 1.44 |
+| Kubota LX4020 | 590 | 16 | 2.16 |
+| New Holland WORKMASTER 35 | 590 | 18 | 3.35 |
+| KIOTI CS2220 | 320 | 18 | 7.09 |
+
+The LX20 dimensions, early 2025R service capacities, US T25 dimensions and original MF 135 test context received a source-backed update. Keep loader rankings open until complete configuration and load-point evidence is available. The tractor loan calculator now supports two offers and financed fees. Review both production hostnames and the reviewed page inventory before turning on indexing.

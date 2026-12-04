@@ -1,0 +1,117 @@
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const examples = [
+  ['tractor-horsepower', ['20', '20', '80'], 'Estimated engine power: 30 hp'],
+  ['tractor-loan', ['12000', '0', '12'], 'Monthly payment: 1,000'],
+  ['operating-cost', ['2', '4', '100', '1000', '2'], 'Total per hour: 20'],
+  ['pto-compatibility', ['25', '20', '540', '540', '1', '1', '6 spline', '6 spline'], 'Shaft profile: matches entered requirement'],
+] as const;
+
+for (const [slug, values, result] of examples) {
+  test(slug, async ({ page }) => {
+    await page.goto('/tools/' + slug);
+    for (const [index, value] of values.entries()) await page.locator('form input').nth(index).fill(value);
+    await page.getByRole('button', { name: 'Calculate' }).click();
+    await expect(page.getByRole('status')).toContainText(result);
+  });
+}
+
+test('service lookup labels absent schedules and returns recorded capacity', async ({ page }) => {
+  await page.goto('/tools/service-lookup');
+  await page.getByLabel('Tractor and market').selectOption('kubota-bx2380/us-brochure');
+  await page.getByRole('button', { name: 'Look up data' }).click();
+  await expect(page.getByRole('status')).toContainText('Fuel tank: 25 L');
+  await expect(page.getByRole('status')).toContainText('Verified service intervals unavailable.');
+  await page.getByLabel('Tractor and market').selectOption('kubota-bx2380/us-operator-manual');
+  await page.getByRole('button', { name: 'Look up data' }).click();
+  await expect(page.getByRole('status')).toContainText('first service at 50 hours');
+  await expect(page.getByRole('link', { name: /BX1880.*operator manual/ })).toBeVisible();
+});
+
+test('preview has no broken internal links and blocks indexing', async ({ page, request }) => {
+  const checked = new Set<string>();
+  const pending = ['/'];
+  for (const path of pending) {
+    if (checked.has(path)) continue;
+    checked.add(path);
+    expect((await page.goto(path))?.status(), path).toBe(200);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(new URL(canonical ?? '').href).toBe(new URL(path.split('?')[0], 'https://globaltractorguide.com').href);
+    const links = await page.locator('a[href^="/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!.split('#')[0]));
+    pending.push(...links);
+  }
+  expect(checked.size).toBe(74);
+  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('<loc>');
+  expect((await request.get('/tools/unlisted')).status()).toBe(404);
+  await page.goto('/models/kubota-bx2380');
+  const breadcrumb = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? '{}');
+  expect(breadcrumb.itemListElement.at(-1).item).toBe('https://globaltractorguide.com/models/kubota-bx2380');
+});
+
+for (const [name, width, height] of [['desktop', 1440, 1000], ['mobile', 390, 844]] as const) {
+  test(name + ' accessibility and screenshots', async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const [label, path] of [['home', '/'], ['tool', '/tools/tractor-horsepower'], ['model', '/models/kubota-bx2380']]) {
+      await page.goto(path);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([]);
+      await page.screenshot({ path: 'docs/screenshots/' + name + '-' + label + '.jpg', fullPage: true, quality: 86 });
+    }
+  });
+}
+
+test('invalid loan term shows an error and clears the prior result', async ({ page }) => {
+  await page.goto('/tools/tractor-loan');
+  await page.getByLabel('Financed amount', { exact: true }).fill('12000');
+  await page.getByLabel('Annual percentage rate (%)', { exact: true }).fill('0');
+  await page.getByLabel('Term in months', { exact: true }).fill('12');
+  await page.getByRole('button', { name: 'Calculate' }).click();
+  await expect(page.getByRole('status')).toContainText('1,000');
+  await page.getByLabel('Term in months', { exact: true }).fill('12.5');
+  await page.getByRole('button', { name: 'Calculate' }).click();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('1 to 600 months');
+  await expect(page.getByRole('status', { includeHidden: true })).toBeEmpty();
+});
+
+test('homepage search and catalogue filters return the correct models', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('img', { name: 'John Deere 6155R tractor' })).toBeVisible();
+  await expect.poll(() => page.getByRole('img', { name: 'John Deere 6155R tractor' }).evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole('searchbox', { name: 'Tractor make or model' }).fill('Kubota BX 2380');
+  await page.getByRole('search', { name: 'Find a tractor model' }).getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByText('1 model found')).toBeVisible();
+  await page.getByRole('link', { name: 'Kubota BX2380' }).click();
+  await expect(page.getByRole('heading', { name: 'Kubota BX2380' })).toBeVisible();
+  await page.goto('/models?market=CA&brand=KIOTI');
+  await expect(page.getByText('3 models found')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'KIOTI CS2220H' })).toBeVisible();
+  await page.goto('/models?q=unmatched-model');
+  await expect(page.getByText('0 models found')).toBeVisible();
+  await page.getByRole('link', { name: 'Clear filters' }).click();
+  await expect(page.getByText('31 models found')).toBeVisible();
+});
+
+test('tablet layout fits the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.goto('/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(820);
+  await page.screenshot({ path: 'docs/screenshots/tablet-home.jpg', fullPage: true, quality: 86 });
+});
+
+test('tractor loan compares two quotes with a financed fee', async ({ page }) => {
+  await page.goto('/tools/tractor-loan');
+  await page.getByLabel('Financed amount', { exact: true }).fill('12000');
+  await page.getByLabel('Annual percentage rate (%)', { exact: true }).fill('0');
+  await page.getByLabel('Term in months', { exact: true }).fill('12');
+  await page.getByText('Compare a second financing offer').click();
+  await page.getByLabel('Offer B financed amount').fill('12000');
+  await page.getByLabel('Offer B annual percentage rate (%)').fill('0');
+  await page.getByLabel('Offer B term in months').fill('24');
+  await page.getByLabel('Offer B financed fee').fill('240');
+  await page.getByRole('button', { name: 'Calculate' }).click();
+  await expect(page.getByRole('status')).toContainText('Offer B monthly payment: 510');
+  await expect(page.getByRole('status')).toContainText('Difference in total repayment (B minus A): 240');
+});
