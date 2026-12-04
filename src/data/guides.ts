@@ -8,7 +8,9 @@ export const guides = {
       ['Keep the documents that match your equipment', 'Store the operator manual reference alongside separate manuals for the loader, mower or other implements. Record the document number, revision and source URL. For used tractors with uncertain history, send the plate details to the manufacturer or its dealer and ask which editions apply.'],
       ['Choose between two editions', 'When a manufacturer portal offers several manuals with the same cover title, write down the publication number and revision date for each. Read the model and serial applicability on the inside cover or first pages. Ask for the correct edition if your serial number falls between the listed ranges, or if the published entry uses a different transmission or emissions system.'],
       ['Record the link for others who use the tractor', 'A useful reference includes the publication number, applicable machine range, language, where to find maintenance or transport information, and the date the link was checked. Keep the manufacturer page URL when a PDF link is temporary, and use the licence terms before sharing a local copy.'],
+      ["Example: two manuals marked with the same model", "Suppose a used tractor includes an operator manual with the right model on the cover, but the publication lists a different transmission from the machine. Record the tractor plate and transmission details, then search the manufacturer portal for another edition. If the portal only lists the current machine, give the dealer the full identification number, the publication number you already have, and the country where the tractor was originally sold. Ask for the matching publication number and serial applicability in writing."],
     ],
+    related: [["/manuals","Official tractor manual directory"],["/guides/read-a-service-schedule","Read the service schedule in your manual"]],
     source: 'https://agriculture.newholland.com/en-us/nar/services-and-solutions/compact-tractor-resources',
   },
   'read-a-service-schedule': {
@@ -20,7 +22,9 @@ export const guides = {
       ['Handle missing service history', 'For a used tractor, ask for dated invoices and meter readings. Record unexplained tasks as unknown so the service history can be reconciled with the owner or service provider. Keep the applicable publication reference in the log where it can be checked before the next service.'],
       ['Example service log entry', 'Use a row for each task: tractor identifier, service task, applicable manual and page, due meter and due date, and actual completion meter and date. Add a field for remarks so the log can explain unconfirmed history or an interval that varies by operating condition.'],
       ['Keep evidence of completed work', 'If a contractor completes service, ask that the invoice list the actual tasks and the metre or hour reading. Group the invoices by tractor rather than by workshop visit. This helps distinguish a late calendar entry from work that may have been performed but never recorded.'],
+      ["Worked example: hours and calendar time", "Suppose the manual says a task is due every 200 operating hours or 12 months, whichever comes first, measured from the last completion. If it was completed at 420 hours on 15 March, the next limits are 620 hours and 15 March the following year. At 590 hours on that date, the calendar limit still applies. If the machine reaches 620 hours first, use the hour limit. These numbers illustrate the recordkeeping method. Take the actual limits and interval basis from the applicable manual."],
     ],
+    related: [["/tools/service-lookup","Look up published service intervals"],["/guides/identify-tractor-filters","Record the filter reference before ordering"]],
     source: 'https://agriculture.newholland.com/en-us/nar/services-and-solutions/compact-tractor-resources',
   },
   'understand-fluid-capacities': {
@@ -32,7 +36,9 @@ export const guides = {
       ['Keep units explicit', 'If a manual gives litres and gallons, preserve the figures as printed. US and Imperial gallons differ. Record the fluid specification separately from the size of the container and keep the machine’s transmission and serial details in the service record.'],
       ['Example: tank size and refill volume', 'A published 25 L fuel tank capacity represents tank volume for the stated specification. It tells you the approximate tank size for fuel planning. A transmission service quantity applies to a different system, and the correct value depends on the drain points and procedure specified in the applicable manual.'],
       ['Make the source visible on your reference sheet', 'Put the exact manual page, edition and configuration beside every capacity. If a brochure and manual disagree, first verify the production range, measurement condition and units. Keep both references with their contexts until the equipment manufacturer confirms which applies.'],
+      ["Example: resolving two figures for the same system", "Imagine a data sheet marked 8 L and a manual marked 6 L for a routine refill. Before ordering fluid, verify the market, transmission or engine, and the condition attached to each figure. One could describe a dry assembly while the other describes a routine drain and refill. If both sources claim to describe the same procedure, record the discrepancy and refer it to the manufacturer. Use the quantity and level-check procedure in the manual confirmed for your serial number."],
     ],
+    related: [["/tools/service-lookup","Look up documented fluid capacities"],["/models/kubota-bx2380","See how capacities are sourced on the BX2380 profile"]],
     source: 'https://www.kubotausa.com/equipment-series/bx-series',
   },
   'identify-tractor-filters': {
@@ -44,7 +50,9 @@ export const guides = {
       ['Record replacements in context', 'Capture the part number, any official supersession, and the catalogue or dealer reference. Ask the parts supplier to confirm ambiguous entries, especially where a filter head or engine has been replaced. Keep invoices and service meter readings with the reference.'],
       ['Check kits and supersessions separately', 'An official maintenance kit can contain several items. Verify the kit contents for your serial number, and record the individual references if you will order them separately. If the catalogue shows a superseding number, confirm the date and applicable regions with the seller before treating an older stock number as interchangeable.'],
       ['Use dimensions as a secondary check', 'An equivalent thread or outer diameter only confirms a limited part of the fit. The filter medium, bypass configuration, seal, pressure rating and other features may vary. Keep an official fitment reference or written confirmation from a competent parts supplier with the maintenance record.'],
+      ["What to include in a parts enquiry", "For a used tractor with an unfamiliar filter fitted, give the supplier the tractor model, complete serial number, engine or transmission variant, and the filtration system you are servicing. Include the existing filter markings and a photo of the assembly as supporting evidence. Ask for the current catalogue part number, whether the seal is supplied separately, and any serial breakpoint. Record the confirmed number against the actual machine so that the next order can be checked against the same evidence."],
     ],
+    related: [["/guides/find-the-operator-manual","Find the correct publication for your tractor"],["/guides/read-a-service-schedule","Record filter changes in your service log"]],
     source: 'https://agriculture.newholland.com/en-us/nar/services-and-solutions/compact-tractor-resources',
   },
   'document-implement-fit': {
@@ -56,7 +64,9 @@ export const guides = {
       ['Resolve the remaining fit questions', 'Ask the dealer to confirm driveline dimensions, clearances, guarding, traction, ballast and axle loads using both manuals. Check hydraulic flow, connectors, return line and remotes against equipment requirements. Document the approved configuration for future replacement or resale.'],
       ['Check hydraulic connections and measurement basis', 'Compare the implement flow range with usable flow at the correct circuit. The tractor brochure may list total pump output including steering. Note the required pressure, number of control circuits and whether the implement requires an unrestricted return. Ask for the applicable configuration drawing or consultation when the interface is unclear.'],
       ['Make used equipment part of the checks', 'Write down the driveline and attachment serials when buying used machinery. Missing adapter parts can change a fit decision even when the two base model names appear compatible. Get the dealer to confirm the complete combination and retain the settings and documentation for the people who will operate it.'],
+      ["Worked example: check ratings in the right order", "A used rotary mower listing gives a minimum of 20 PTO hp and specifies 540 rpm. If the tractor brochure gives 25 engine hp but its PTO rating is missing, mark the power check unresolved. Even a confirmed PTO rating above 20 hp leaves the shaft type, attachment geometry and loaded weight to verify. Send both model numbers and relevant manual pages to the dealer. Ask them to confirm fit for the entire combination, including any adapters and the tractor’s specific configuration."],
     ],
+    related: [["/tools/pto-compatibility","Check PTO speed, shaft and power"],["/tools/tractor-horsepower","Estimate horsepower before shortlisting tractors"]],
     source: 'https://agriculture.newholland.com/en-us/nar/services-and-solutions/compact-tractor-resources',
   },
-} satisfies Record<string, { title: string; description: string; sections: [string, string][]; source: string }>;
+} satisfies Record<string, { title: string; description: string; sections: [string, string][]; source: string; related: [string, string][] }>;

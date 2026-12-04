@@ -72,3 +72,9 @@ Kubota's US BX80 documents show different gross power figures for the BX2680 acr
 | John Deere 2025R | Canada | 720 | 16 |
 | KIOTI CK2620 | Canada | 260 | 21 |
 | Solis 26 | United Kingdom | 110 | 10 |
+
+## Pre-indexing editorial pass
+
+Indexing is on hold while the launch pages are strengthened. This pass adds worked examples and related resources across the five guides and five tools, plus buying and specification context for the BX2380, 1025R and MF 135.
+
+Remaining priorities are the other model profiles and the comparison pages. Check the original manufacturer or test source for any additional claims, preserve market and configuration scope, and confirm that each page helps the reader make a decision.

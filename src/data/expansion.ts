@@ -121,7 +121,7 @@ export const expansionModels = [
   makeModel('Solis', '26 HST', 'GB', 'solis', 'The UK ROPS configuration uses a two-range hydrostatic transmission and has separate rear and mid PTO ratings. The 26M gear tractor has its own hitch and PTO figures despite sharing the nominal engine power.', [
     { label: 'UK 4WD ROPS HST', model: 'Mitsubishi S3L2', gross: 26, engineBasis: 'At 2,500 rpm', displacement: [1319, 'cc'], cylinders: 3, transmission: 'Two-range hydrostatic', rear: 540, mid: 2100, lift: 600, liftUnit: 'kg' },
   ]),
-  makeModel('Massey Ferguson', '135', 'US', 'mf135', 'Nebraska Test 895 documents the diesel Multi-Power tractor tested in 1965. Other 135s used different engines and gearboxes, so confirm the plate and transmission before buying parts. The reported PTO result is measured test output on this configuration.', [
+  makeModel('Massey Ferguson', '135', 'US', 'mf135', 'Nebraska Test 895 documents the diesel Multi-Power tractor tested in 1965. Other 135s used different engines and gearboxes, so confirm the plate and transmission before buying parts. The reported PTO result is measured test output on this configuration. For a tractor advertised with a different gearbox or engine, keep this test as a historical reference and confirm the actual configuration from the machine and its documentation. When comparing a period test with a current specification sheet, read the test basis before comparing the numbers.', [
     { label: '1965 Nebraska Test 895 diesel', cylinders: 3, displacement: [152.7, 'cu in'], transmission: '12-speed Multi-Power' },
   ]),
 ];
