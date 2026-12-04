@@ -3,6 +3,7 @@ import { Breadcrumb } from '../../../src/ui/breadcrumb';
 import { notFound } from 'next/navigation';
 import { type ToolId, tools } from '../../../src/tools/definitions';
 import { methodology, toolExamples } from '../../../src/tools/methods';
+import RecallForm from '../../../src/tools/recall-form';
 import ToolForm from '../../../src/tools/form';
 import { guides } from '../../../src/data/guides';
 
@@ -25,11 +26,12 @@ export default async function Item({ params }: Props) {
   const { section, slug } = await params;
   const { title, description } = entry(section, slug);
   const guide = section === 'guides' ? guides[slug as keyof typeof guides] : null;
-  const example = guide ? null : toolExamples[slug as ToolId];
+  const toolId = slug as ToolId;
+  const example = guide ? null : toolExamples[toolId];
   return <article className="reading">
     <Breadcrumb section={section} label={section === 'tools' ? 'Tools' : 'Guides'} title={title} slug={slug} />
     <h1>{title}</h1><p>{description}</p>
     {guide ? <>{guide.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}<p><a href={guide.source}>Manufacturer reference</a></p><h2>Related resources</h2><ul>{guide.related.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul></> :
-      <><ToolForm id={slug as ToolId} /><h2>Method</h2><p>{methodology[slug as ToolId][0]}</p><h2>What to check</h2><p>{methodology[slug as ToolId][1]}</p>{example && <><h2>Worked example</h2><p>{example.example}</p><p><Link href={example.href}>{example.label}</Link></p></>}</>}
+      <>{toolId === 'tractor-recall-lookup' ? <RecallForm /> : <ToolForm id={toolId} />}<h2>Method</h2><p>{methodology[slug as ToolId][0]}</p><h2>What to check</h2><p>{methodology[slug as ToolId][1]}</p>{example && <><h2>Worked example</h2><p>{example.example}</p><p><Link href={example.href}>{example.label}</Link></p></>}</>}
   </article>;
 }
