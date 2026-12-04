@@ -8,7 +8,7 @@ const policies: Record<string, { title: string; description: string; sections: [
     title: 'Privacy policy',
     description: 'How Global Tractor Guide handles calculator inputs, website requests and contact messages.',
     sections: [
-      ['Calculators and contact form', 'Calculator inputs are processed in your browser. The contact form prepares an email draft on your device. The website does not receive the form entries when you prepare the draft. If you send it, your email provider and ours process the message and your email address.'],
+      ['Calculators and contact form', 'Calculator inputs are processed in your browser. The demo contact form handles entries in your browser. It does not store or transmit them. If you email us directly, your email provider and ours process the message and your email address.'],
       ['Website access and correspondence', 'Hosting and network providers may log request details such as an IP address, requested page and timestamp for service operations and troubleshooting. We use correspondence to respond to enquiries, investigate corrections and handle requests about the website.'],
       ['External websites', 'Manufacturer manuals, publications and other linked resources are hosted by third parties. Their privacy practices apply when you visit those sites.'],
     ],
@@ -74,8 +74,8 @@ export default async function Policy(props: Props) {
       <h2>Email us</h2>
       <p><a href={'mailto:' + email}>{email}</a></p>
       <h2>Contact form</h2>
-      <p>Prepare a message here, then open the draft in your email app to send it.</p>
-      <ContactForm email={email} />
+      <p>This demo form shows how submitting a message will work. To reach us now, use the email address above.</p>
+      <ContactForm />
       <p>See our <Link href="/policy/privacy">privacy policy</Link> for how contact messages are handled.</p>
     </> : <p><Link href="/policy/contact">Contact Global Tractor Guide</Link>{slug === 'copyright' && <> · <Link href="/credits">View image credits</Link></>}</p>}
   </article>;

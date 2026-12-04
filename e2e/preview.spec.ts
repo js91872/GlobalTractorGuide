@@ -116,15 +116,13 @@ test('tractor loan compares two quotes with a financed fee', async ({ page }) =>
   await expect(page.getByRole('status')).toContainText('Difference in total repayment (B minus A): 240');
 });
 
-test('contact form prepares an email draft with the selected topic and message', async ({ page }) => {
+test('demo contact form confirms a valid submission without sending a message', async ({ page }) => {
   await page.goto('/policy/contact');
   await page.getByLabel('Name', { exact: true }).fill('Example reader');
   await page.getByLabel('Email address').fill('reader@example.com');
   await page.getByLabel('Topic').selectOption('Tractor specification correction');
   await page.getByLabel('Message', { exact: true }).fill('Please review the published rating.');
-  await page.getByRole('button', { name: 'Prepare email' }).click();
-  const draft = new URL(await page.getByRole('link', { name: 'Open email draft' }).getAttribute('href') ?? '');
-  expect(draft.pathname).toBe('info@globaltractorguide.com');
-  expect(draft.searchParams.get('subject')).toContain('Tractor specification correction');
-  expect(draft.searchParams.get('body')).toContain('Reply email: reader@example.com');
+  await page.getByRole('button', { name: 'Submit message' }).click();
+  await expect(page.getByRole('status')).toContainText('no message was sent');
+  await expect(page.getByRole('link', { name: 'info@globaltractorguide.com' })).toHaveAttribute('href', 'mailto:info@globaltractorguide.com');
 });
