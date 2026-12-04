@@ -57,16 +57,20 @@ const kubota: TractorModel[] = [
 }));
 
 const mf: TractorModel[] = [
-  { name: 'GC1723E', power: 22.5, pto: 18.3, flow: 6.3 },
-  { name: 'GC1725M', power: 24.5, pto: 18.5, flow: 6.9 },
-].map(({ name, power, pto, flow }) => ({
+  { name: 'GC1723E', power: 22.5, pto: 18.3, flow: 6.3, mass: 1466 },
+  { name: 'GC1725M', power: 24.5, pto: 18.5, flow: 6.9, mass: 1477 },
+].map(({ name, power, pto, flow, mass }) => ({
   name, slug: 'massey-ferguson-' + name.toLowerCase(), manufacturerId: 'Massey Ferguson',
   variants: [{
     id: 'us-hst', name: 'US hydrostatic configuration', market: 'US',
     engine: { ratedPower: quantity(power, 'hp', 'mf', 'Engine HP column') },
     transmission: { value: '2-range hydrostatic', sourceId: 'mf', locator: 'Transmission column' },
     pto: { ratedPower: quantity(pto, 'PTO hp', 'mf', 'PTO HP column') },
-    hydraulics: { totalFlow: quantity(flow, 'US gal/min', 'mf', 'Total flow column') },
+    hydraulics: {
+      implementFlow: quantity(flow, 'US gal/min', 'mf', 'Implement hydraulic flow column'),
+      lift: { ...quantity(661, 'lb', 'mf', 'Rear lift capacity column'), basis: '24 in. behind' },
+    },
+    dimensions: { mass: { ...quantity(mass, 'lb', 'mf', 'Base weight column'), basis: 'Base weight' } },
   }],
 }));
 
@@ -96,18 +100,37 @@ const additional: TractorModel[] = [
     transmission: { value: 'Two-range hydrostatic', sourceId: 'deere', locator: 'Transmission type' },
     pto: { ratedPower: quantity(18, 'PTO hp', 'deere', 'Rated PTO power'), rearSpeed: quantity(540, 'rpm', 'deere', 'PTO speed'), midSpeed: quantity(2100, 'rpm', 'deere', 'PTO speed') },
   }] },
-  { name: 'CS2220H', slug: 'kioti-cs2220', manufacturerId: 'KIOTI', variants: [{
-    id: 'us-hst', name: 'US hydrostatic listing', market: 'US',
-    engine: { ratedPower: quantity(21, 'hp', 'kioti', 'Engine power') },
-    transmission: { value: 'Hydrostatic', sourceId: 'kioti', locator: 'Transmission' },
-    pto: { ratedPower: quantity(16.3, 'PTO hp', 'kioti', 'PTO power'), rearSpeed: quantity(540, 'rpm', 'kioti', 'Rear speed'), midSpeed: quantity(2200, 'rpm', 'kioti', 'Mid speed') },
-    dimensions: { length: quantity(99.3, 'in', 'kioti', 'Length with hitch'), width: quantity(45.9, 'in', 'kioti', 'Width'), wheelbase: quantity(55.1, 'in', 'kioti', 'Wheelbase') },
-    capacities: [{ value: { system: 'Fuel tank', capacity: { amount: 25.5, unit: 'L' } }, sourceId: 'kioti', locator: 'Fuel capacity' }],
-  }, {
-    id: 'ca-hst', name: 'Canadian hydrostatic listing', market: 'CA',
-    engine: { ratedPower: quantity(21, 'hp', 'kiotiCA', 'Engine power') },
-    transmission: { value: 'Hydrostatic', sourceId: 'kiotiCA', locator: 'Transmission' },
-  }] },
+  { name: 'CS2220H', slug: 'kioti-cs2220', manufacturerId: 'KIOTI', variants: ([
+    ['US', 'US hydrostatic listing', 'kioti'],
+    ['CA', 'Canadian hydrostatic listing', 'kiotiCA'],
+  ] as const).map(([market, name, sourceId]) => ({
+    id: market.toLowerCase() + '-hst', name, market,
+    engine: {
+      designation: { value: '3C100LWH-U3', sourceId, locator: 'Engine model' },
+      displacement: quantity(1007, 'cc', sourceId, 'Engine displacement'),
+      ratedPower: quantity(21, 'hp', sourceId, 'Engine power'),
+    },
+    hitch: { value: 'Category 1', sourceId, locator: 'Hitch category' },
+    transmission: { value: 'Hydrostatic', sourceId, locator: 'Transmission' },
+    pto: {
+      ratedPower: quantity(16.3, 'PTO hp', sourceId, 'PTO power'),
+      rearSpeed: { ...quantity(540, 'rpm', sourceId, 'Rear speed'), basis: 'First gear' },
+      midSpeed: quantity(2200, 'rpm', sourceId, 'Mid speed'),
+    },
+    hydraulics: {
+      lift: { ...quantity(700, 'lb', sourceId, 'Hitch lift capacity'), basis: 'Measurement point unspecified' },
+    },
+    dimensions: {
+      length: { ...quantity(99.3, 'in', sourceId, 'Length with hitch'), basis: 'With hitch' },
+      width: quantity(45.9, 'in', sourceId, 'Width'),
+      wheelbase: quantity(55.1, 'in', sourceId, 'Wheelbase'),
+      height: quantity(88, 'in', sourceId, 'Height'),
+      clearance: quantity(6.4, 'in', sourceId, 'Ground clearance'),
+      mass: { ...quantity(1554, 'lb', sourceId, 'Weight'), basis: 'Weight condition unspecified' },
+    },
+    tyres: [{ value: { front: '18-850-10', rear: '26-12-12' }, sourceId, locator: 'Tyre options', basis: 'Turf listing' }],
+    capacities: [{ value: { system: 'Fuel tank', capacity: { amount: 25.5, unit: 'L' } }, sourceId, locator: 'Fuel capacity' }],
+  })) },
   { name: 'eMax 20S', slug: 'mahindra-emax-20s', manufacturerId: 'Mahindra', variants: [{
     id: 'us-hst', name: 'eMaxS 20HST operator manual configuration', market: 'US',
     engine: { designation: { value: 'Yanmar 3TNV74F', sourceId: 'mahindraManual', locator: 'Appendix §10.1' }, ratedPower: quantity(19, 'hp at 3,000 rpm', 'mahindraManual', 'Appendix §10.1 rated output'), displacement: quantity(993, 'cc', 'mahindraManual', 'Appendix §10.1 displacement') },
@@ -145,12 +168,12 @@ const modelNotes: Record<string, string> = {
   'kubota-l3302': 'The L3302 has higher published PTO output than the L2502 in both 4WD versions. Confirm the transmission and exact PTO rating when choosing a driven implement or assessing an existing attachment.',
   'kubota-l3902': 'Kubota lists the LA526 and BH77 for this model family. Check the tractor configuration and installation hardware when a loader or backhoe is included in a used-equipment listing.',
   'kubota-l4802': 'The L4802 brochure distinguishes the conventional 4WD variants from the narrow gear-drive model. The configurations below cover the conventional 4WD tractor, with different PTO figures by transmission.',
-  'massey-ferguson-gc1723e': 'The US listing gives 18.3 PTO horsepower and a two-range hydrostatic transmission. The listed hydraulic figure is total flow. If an implement specifies a minimum usable flow, verify the rating at the applicable outlet.',
+  'massey-ferguson-gc1723e': 'The US listing gives 18.3 PTO horsepower and a two-range hydrostatic transmission. The US listing labels the figure as implement hydraulic flow. If an implement specifies a minimum usable flow, confirm the flow at the applicable outlet and the required pressure.',
   'massey-ferguson-gc1725m': 'The GC1725M has a higher engine rating than the GC1723E, while the two US PTO ratings are close. Start with the implement’s PTO requirement when choosing between the two for driven equipment.',
   'case-ih-farmall-35c': 'The North American compact brochure lists separate PTO ratings for the mechanical shuttle and hydrostatic versions. Verify the transmission on a listing and check whether any optional mid-PTO equipment is fitted.',
   'case-ih-farmall-40c': 'The Farmall 40C brochure gives different PTO outputs for the mechanical and hydrostatic versions. Keep the 40C suffix when checking parts or manuals because neighbouring Farmall variants have separate configurations.',
   'john-deere-1025r': 'The US product table lists both rear and mid PTOs with different speeds. Deere has published differing PTO ratings in other editions. Use the publication that matches the full product identification number and build configuration. If you are comparing the 1025R with a BX2380 for mower duty, check the mid PTO rating and deck fitment first. For a rear-driven implement, use the rear PTO requirements and check the actual hitch and driveline hardware.',
-  'kioti-cs2220': 'The CS2220H is listed in both the US and Canada. Figures shown in the US variant come from the US product listing, while the Canadian entry keeps its own source and only presents values checked for that market.',
+  'kioti-cs2220': 'The CS2220H is listed in both the US and Canada. The US and Canadian manufacturer listings show matching core figures and are cited separately. The hitch lift figure has no stated measurement point, so ask KIOTI for the comparable rating before weighing it against a 24-inch-behind figure.',
   'mahindra-emax-20s': 'Mahindra’s operator manual gives the lift rating at both the link ends and 24 inches behind them. Use the figure at the applicable measurement point when comparing with another tractor.',
 };
 
