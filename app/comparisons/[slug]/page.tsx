@@ -34,6 +34,13 @@ export default async function Comparison(props: Props) {
       </table>
     </div>
     <p>Manufacturers may use different engine rating standards and hydraulic measurement points. Check the basis beside each value and the implement documentation before treating ratings as directly interchangeable.</p>
+    {comparison.slug === 'john-deere-1025r-vs-kubota-bx2380' && <section>
+      <h2>Loader and mower packages</h2>
+      <p>Compare the <a href="https://www.deere.com/en-us/products-solutions/loaders/front-end-loaders/120r-loader-mtq3mva">John Deere 120R</a> with the exact <a href="https://www.kubotausa.com/docs/default-source/brochure-sheets/bx-series-brochure.pdf#page=8">Kubota LA344 or LA344S package</a> on the machine. Ask for lift at full height at the same distance ahead of the pivot, the type of carrier, and the bucket or fork weight. A rating measured at the pivot does not answer how much the loader can lift with a load farther forward.</p>
+      <h2>Service and parts planning</h2>
+      <p>Check the separate service sources before estimating what to buy for the first service. Deere publishes a guide that applies from HJ100001. Kubota lists different engine oil capacities within the BX family.</p>
+      <ul><li><Link href="/models/john-deere-1025r#service-data">1025R capacities and filter references</Link></li><li><Link href="/models/kubota-bx2380#service-data">BX2380 oil capacity and service intervals</Link></li></ul>
+    </section>}
     <h2>What to verify before buying</h2><p>{decision}</p>
     <p><Link href="/guides/document-implement-fit">Check tractor and implement compatibility</Link></p>
     <p><Link href={'/models/' + first.slug}>{name(first)} model guide</Link> · <Link href={'/models/' + second.slug}>{name(second)} model guide</Link></p>

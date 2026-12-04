@@ -5,6 +5,7 @@ const reviewedOn = '2026-12-03';
 export const sources: Record<string, Source> = {
   ...expansionSources,
   kubotaL: { id: 'kubotaL', publisher: 'Kubota USA', title: 'L02 series brochure', url: 'https://www.kubotausa.com/docs/default-source/brochure-sheets/l02-brochure94d1fc18-71d8-40e0-b75a-1b8f1a52a115.pdf#page=3', reviewedOn },
+  deereService: { id: 'deereService', publisher: 'John Deere', title: '1025R replacement parts and capacities, HJ100001 onward', url: 'https://www.deere.com/assets/pdfs/common/qrg/1025r%28post-hj100001%29-cut-rpg.pdf', edition: 'Worldwide edition, June 2022', reviewedOn: '2026-12-04' },
   deere: { id: 'deere', publisher: 'John Deere US', title: '1025R specifications', url: 'https://www.deere.com/en-us/products-and-solutions/tractors/compact-tractors/1025r-sub-compact-tractor-mdi4mexw', reviewedOn },
   kioti: { id: 'kioti', publisher: 'KIOTI US', title: 'CS2220H specifications', url: 'https://www.kioti.com/products/tractors/cs/cs2220', reviewedOn },
   kiotiCA: { id: 'kiotiCA', publisher: 'KIOTI Canada', title: 'CS2220H Canadian specifications', url: 'https://www.kioti.com/ca/en/products/tractors/cs/cs2220', reviewedOn },
@@ -46,7 +47,14 @@ const kubota: TractorModel[] = [
     }],
     capacities: [{ value: { system: 'Fuel tank', capacity: { amount: 25, unit: 'L' } }, sourceId: 'kubota', locator: 'Fuel tank capacity' }],
   }, ...(['BX1880', 'BX2380', 'BX2680'].includes(name) ? [{
-    id: 'us-operator-manual', name: 'Operator manual schedule (confirm edition)', market: 'US' as const,
+    id: 'us-operator-manual',
+    capacities: [
+      ['Engine oil with filter', name === 'BX1880' ? 3 : name === 'BX2680' ? 4 : 3.3, 'Printed p. 88'],
+      ['Coolant including recovery tank', name === 'BX1880' ? 2.9 : name === 'BX2680' ? 3.3 : 3.1, 'Printed p. 93'],
+      ['Transmission case', 11.3, 'Printed pp. 73, 90'],
+      ['Front axle case', 3.6, 'Printed pp. 73, 91'],
+    ].map(([system, amount, locator]) => ({ value: { system: String(system), capacity: { amount: Number(amount), unit: 'L' } }, sourceId: 'kubotaManual', locator: String(locator) })),
+    name: 'Operator manual schedule (confirm edition)', market: 'US' as const,
     service: [
       { value: { task: 'Engine oil and filter change', hours: 50, firstService: true }, sourceId: 'kubotaManual', locator: 'Printed p. 71, items 1–2' },
       { value: { task: 'Engine oil and filter change', hours: 200 }, sourceId: 'kubotaManual', locator: 'Printed p. 71, items 1–2; see *1 and calendar schedule' },
@@ -99,6 +107,26 @@ const additional: TractorModel[] = [
     engine: { ratedPower: { ...quantity(24, 'hp at 3,200 rpm', 'deere', 'Rated engine power'), basis: 'SAE J1995' } },
     transmission: { value: 'Two-range hydrostatic', sourceId: 'deere', locator: 'Transmission type' },
     pto: { ratedPower: quantity(18, 'PTO hp', 'deere', 'Rated PTO power'), rearSpeed: quantity(540, 'rpm', 'deere', 'PTO speed'), midSpeed: quantity(2100, 'rpm', 'deere', 'PTO speed') },
+  }, {
+    id: 'hj100001-service', name: 'Worldwide service guide · HJ100001 onward', market: 'US',
+    capacities: ([
+      ['Fuel tank', 21.2],
+      ['Coolant', 3.7],
+      ['Engine oil with filter', 2.7],
+      ['Transmission and hydraulic system', 12.3],
+      ['Front axle', 2.8],
+    ] as const).map(([system, amount]) => ({ value: { system, capacity: { amount, unit: 'L' } }, sourceId: 'deereService', locator: 'Capacities, PDF p. 2', basis: 'Approximate, guide applies from HJ100001' })),
+    filters: ([
+      ['Engine oil', 'M806418'],
+      ['Hydraulic', 'LVA16054'],
+      ['Inline fuel', 'AM116304'],
+      ['Fuel filter', 'MIU804763'],
+    ] as const).map(([system, partNumber]) => ({ value: { system, partNumber, serialApplicability: 'HJ100001 onward in this edition' }, sourceId: 'deereService', locator: 'Replacement parts, PDF p. 1' })),
+    service: [
+      { value: { task: 'Engine oil filter replacement', hours: 200, months: 12 }, sourceId: 'deereService', locator: 'PDF p. 1, oil filter' },
+      { value: { task: 'Hydraulic filter replacement', hours: 50, firstService: true }, sourceId: 'deereService', locator: 'PDF p. 1, hydraulic filter' },
+      { value: { task: 'Hydraulic filter replacement', hours: 200 }, sourceId: 'deereService', locator: 'PDF p. 1, hydraulic filter' },
+    ],
   }] },
   { name: 'CS2220H', slug: 'kioti-cs2220', manufacturerId: 'KIOTI', variants: ([
     ['US', 'US hydrostatic listing', 'kioti'],
