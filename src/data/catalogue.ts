@@ -20,19 +20,30 @@ function quantity(amount: number, unit: string, sourceId: string, locator: strin
 }
 
 const kubota: TractorModel[] = [
-  { name: 'BX1880', engine: 'D722', power: 16.6, pto: 13.7, cc: 719 },
-  { name: 'BX2380', engine: 'D902', power: 21.6, pto: 17.7, cc: 898 },
-  { name: 'BX2680', engine: 'D1005', power: 23.3, pto: 19.2, cc: 1001 },
-  { name: 'BX23S', engine: 'D902', power: 21.6, pto: 17.7, cc: 898 },
-].map(({ name, engine, power, pto, cc }): TractorModel => ({
+  { name: 'BX1880', engine: 'D722', power: 16.6, pto: 13.7, cc: 719, mass: 1336, height: 81.9, clearance: 7.6 },
+  { name: 'BX2380', engine: 'D902', power: 21.6, pto: 17.7, cc: 898, mass: 1443, height: 83.1, clearance: 8.4 },
+  { name: 'BX2680', engine: 'D1005', power: 23.3, pto: 19.2, cc: 1001, mass: 1521, height: 83.1, clearance: 8.9 },
+  { name: 'BX23S', engine: 'D902', power: 21.6, pto: 17.7, cc: 898, mass: 1600, height: 86.2, clearance: 8.4 },
+].map(({ name, engine, power, pto, cc, mass, height, clearance }): TractorModel => ({
   name, slug: 'kubota-' + name.toLowerCase(), manufacturerId: 'Kubota',
   variants: [{
     id: 'us-brochure', name: 'US brochure configuration', market: 'US',
-    engine: { designation: { value: engine, sourceId: 'kubota', locator: 'Engine model' }, ratedPower: { ...quantity(power, 'gross hp at 3,200 rpm', 'kubota', 'Engine gross horsepower'), basis: 'SAE J1995' }, displacement: quantity(cc, 'cc', 'kubota', 'Displacement') },
+    engine: { designation: { value: engine, sourceId: 'kubota', locator: 'Engine model' }, cylinders: { value: 3, sourceId: 'kubota', locator: 'Engine type' }, ratedPower: { ...quantity(power, 'gross hp at 3,200 rpm', 'kubota', 'Engine gross horsepower'), basis: 'SAE J1995' }, displacement: quantity(cc, 'cc', 'kubota', 'Displacement') },
+    drive: { value: '4WD', sourceId: 'kubota', locator: 'Drive method' },
+    hitch: { value: name === 'BX23S' ? 'Optional' : 'SAE Category I', sourceId: 'kubota', locator: 'Three-point hitch' },
     transmission: { value: 'Two-range hydrostatic', sourceId: 'kubota', locator: 'Transmission' },
     pto: { ratedPower: quantity(pto, 'PTO hp at 3,200 engine rpm', 'kubota', 'PTO horsepower'), rearSpeed: quantity(540, 'rpm', 'kubota', 'Rear PTO'), midSpeed: quantity(2500, 'rpm', 'kubota', 'Mid PTO') },
     hydraulics: { lift: { ...quantity(680, 'lb', 'kubota', 'Three-point lift capacity'), basis: '24 in. behind the pin' } },
-    dimensions: { wheelbase: quantity(55.1, 'in', 'kubota', 'Wheelbase'), ...(name !== 'BX23S' ? { width: quantity(name === 'BX1880' ? 44.1 : 45.1, 'in', 'kubota', 'Overall width') } : {}) },
+    dimensions: {
+      length: { ...quantity(name === 'BX23S' ? 99 : 95.5, 'in', 'kubota', 'Length'), basis: name === 'BX23S' ? 'With front guard' : 'With three-point hitch' },
+      height: { ...quantity(height, 'in', 'kubota', 'Height'), basis: 'With ROPS' },
+      mass: { ...quantity(mass, 'lb', 'kubota', 'Tractor weight'), basis: name === 'BX23S' ? 'With ROPS, front guard and control valve assembly' : 'With ROPS' },
+      clearance: { ...quantity(clearance, 'in', 'kubota', 'Ground clearance'), basis: 'At front axle' },
+      wheelbase: quantity(55.1, 'in', 'kubota', 'Wheelbase'), ...(name !== 'BX23S' ? { width: quantity(name === 'BX1880' ? 44.1 : 45.1, 'in', 'kubota', 'Overall width') } : {}) },
+    tyres: [{
+      value: name === 'BX1880' ? { front: '16 × 7.5-8', rear: '24 × 12-12' } : { front: '18 × 8.5-10', rear: '26 × 12-12' },
+      sourceId: 'kubota', locator: 'Tire size', basis: 'Turf option',
+    }],
     capacities: [{ value: { system: 'Fuel tank', capacity: { amount: 25, unit: 'L' } }, sourceId: 'kubota', locator: 'Fuel tank capacity' }],
   }, ...(['BX1880', 'BX2380', 'BX2680'].includes(name) ? [{
     id: 'us-operator-manual', name: 'Operator manual schedule (confirm edition)', market: 'US' as const,

@@ -15,6 +15,6 @@ The default configuration blocks indexing and omits sitemap entries. Public inde
 
 Source records preserve the market, configuration, publication and reference location. Direct-access tests returned 403 for several KIOTI and CNH publications and 503 for the Nebraska archive from this environment, although source pages and indexed document excerpts provided evidence. Citation coverage is uneven for manuals, fluids, parts, service intervals, exact production years and serial ranges. The public site still needs an independent technical review of the selected claims.
 
-Photography is separately licensed and credited. Six manufacturer marks are displayed as identification. John Deere, KIOTI and Solis use text labels. The draft legal texts and repository issue workflow should be confirmed for public operations.
+Photography is separately licensed and credited. Seven manufacturer marks are displayed as identification. John Deere and KIOTI use text labels. The draft legal texts and repository issue workflow should be confirmed for public operations.
 
 No live host, DNS or proxy settings were changed.

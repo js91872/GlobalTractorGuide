@@ -7,7 +7,7 @@ export const manufacturers: Maker[] = [
   { name: 'Kubota', featured: true, logo: 'kubota.svg', url: 'https://www.kubotausa.com/' },
   { name: 'Massey Ferguson', featured: true, logo: 'massey-ferguson.webp', url: 'https://www.masseyferguson.com/' },
   { name: 'KIOTI', featured: true, url: 'https://www.kioti.com/' },
-  { name: 'Solis', featured: true, url: 'https://solisworld.com/' },
+  { name: 'Solis', featured: true, logo: 'solis.webp', url: 'https://solisworld.com/' },
   { name: 'Mahindra', featured: true, logo: 'mahindra-tractors.webp', url: 'https://mahindrausa.com/' },
   { name: 'TYM', url: 'https://www.tym.world/' },
 ];

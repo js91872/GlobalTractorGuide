@@ -10,6 +10,7 @@ const photos = [
   ['Trator Massey Ferguson', 'Eduardo Gerhardt Martins', 'https://commons.wikimedia.org/wiki/File:Trator_Massey_Ferguson.jpg', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
 ];
 const logos = [
+  ['Solis', 'https://solisworld.com/wp-content/uploads/2024/08/solis-blue-logo.png'],
   ['New Holland Agriculture', 'https://commons.wikimedia.org/wiki/File:New_Holland_Logo_2023.png'],
   ['Case IH', 'https://commons.wikimedia.org/wiki/File:Logo_Case_IH.png'],
   ['Kubota', 'https://commons.wikimedia.org/wiki/File:Kubota-Logo.svg'],

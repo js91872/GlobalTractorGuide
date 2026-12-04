@@ -19,20 +19,23 @@ export async function generateMetadata(props: Props) {
 }
 export default async function Comparison(props: Props) {
   const comparison = await getComparison(props);
-  const { first, second, note } = comparison;
+  const { first, second, note, decision } = comparison;
   const choose = (model: TractorModel) => model.variants.find(({ id }) => id === 'hst') ?? model.variants[0];
   const [a, b] = [choose(first), choose(second)];
   const rows = specs.map(([label, read]) => ({ label, a: read(a), b: read(b) })).filter((row) => row.a || row.b);
   return <article className="catalogue">
     <Breadcrumb section="comparisons" label="Comparisons" title={name(first) + ' vs ' + name(second)} slug={comparison.slug} />
     <h1>{name(first)} vs {name(second)}</h1>
-    <h2>What to check before choosing</h2><p>{note}</p>
+    <h2>Key differences</h2><p>{note}</p>
+    <h2>Side-by-side specifications</h2>
     <div className="table-scroll" tabIndex={0} role="region" aria-label="Side-by-side specifications">
       <table className="spec-table"><thead><tr><th scope="col">Specification</th>{([{ model: first, variant: a }, { model: second, variant: b }]).map(({ model, variant }) => <th scope="col" key={model.slug}>{name(model)}<small>{marketLabel(variant.market)} · {variant.name}</small></th>)}</tr></thead>
         <tbody>{rows.map((row) => <tr key={row.label}><th scope="row">{row.label}</th><td><SpecValue evidence={row.a} /></td><td><SpecValue evidence={row.b} /></td></tr>)}</tbody>
       </table>
     </div>
     <p>Manufacturers may use different engine rating standards and hydraulic measurement points. Check the basis beside each value and the implement documentation before treating ratings as directly interchangeable.</p>
+    <h2>What to verify before buying</h2><p>{decision}</p>
+    <p><Link href="/guides/document-implement-fit">Check tractor and implement compatibility</Link></p>
     <p><Link href={'/models/' + first.slug}>{name(first)} model guide</Link> · <Link href={'/models/' + second.slug}>{name(second)} model guide</Link></p>
   </article>;
 }

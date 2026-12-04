@@ -16,8 +16,16 @@ export function SpecValue({ evidence }: { evidence?: Evidence<Quantity | string 
 
 export const specs: [string, (variant: TractorVariant) => Evidence<Quantity | string | number> | undefined][] = [
   ['Engine model', (v) => v.engine?.designation], ['Engine power', (v) => v.engine?.ratedPower], ['Displacement', (v) => v.engine?.displacement], ['Cylinders', (v) => v.engine?.cylinders],
-  ['Emission standard', (v) => v.emissions], ['Transmission', (v) => v.transmission],
+  ['Emission standard', (v) => v.emissions], ['Transmission', (v) => v.transmission], ['Drive', (v) => v.drive], ['Three-point hitch', (v) => v.hitch],
   ['PTO power', (v) => v.pto?.ratedPower], ['Rear PTO speed', (v) => v.pto?.rearSpeed], ['Mid PTO speed', (v) => v.pto?.midSpeed],
   ['Implement hydraulic flow', (v) => v.hydraulics?.implementFlow], ['Total hydraulic flow', (v) => v.hydraulics?.totalFlow], ['Hitch lift', (v) => v.hydraulics?.lift],
-  ['Length', (v) => v.dimensions?.length], ['Width', (v) => v.dimensions?.width], ['Wheelbase', (v) => v.dimensions?.wheelbase], ['Weight', (v) => v.dimensions?.mass],
+  ['Length', (v) => v.dimensions?.length], ['Width', (v) => v.dimensions?.width], ['Wheelbase', (v) => v.dimensions?.wheelbase], ['Height', (v) => v.dimensions?.height], ['Ground clearance', (v) => v.dimensions?.clearance], ['Weight', (v) => v.dimensions?.mass],
+  ['Fuel tank capacity', (v) => {
+    const tank = v.capacities?.find(({ value }) => value.system === 'Fuel tank');
+    return tank && { ...tank, value: tank.value.capacity };
+  }],
+  ['Published tyre option', (v) => {
+    const tyres = v.tyres?.[0];
+    return tyres && { ...tyres, value: 'Front ' + tyres.value.front + ' / Rear ' + tyres.value.rear };
+  }],
 ];

@@ -49,6 +49,8 @@ export interface TractorVariant {
     cylinders?: Evidence<number>;
     ratedPower?: Evidence<Quantity>;
   };
+  drive?: Evidence<string>;
+  hitch?: Evidence<string>;
   transmission?: Evidence<string>;
   pto?: {
     rearSpeed?: Evidence<Quantity>;
@@ -65,6 +67,7 @@ export interface TractorVariant {
     width?: Evidence<Quantity>;
     height?: Evidence<Quantity>;
     wheelbase?: Evidence<Quantity>;
+    clearance?: Evidence<Quantity>;
     mass?: Evidence<Quantity>;
   };
   tyres?: Evidence<{ front: string; rear: string }>[];

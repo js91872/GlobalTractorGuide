@@ -27,4 +27,4 @@ The 51 model, comparison, guide and tool pages exclude directories, legal pages 
 
 US product and test literature forms the majority of the catalogue. Canadian John Deere and KIOTI and UK Solis configurations carry their own sources. Figures that cannot be verified are marked unavailable. Parts, serial ranges, exact production years, operator manuals and service intervals remain incomplete. There are no translated pages.
 
-The homepage photographs have public licence and attribution links. Six manufacturer marks are displayed for identification. John Deere, KIOTI and Solis currently use text labels.
+The homepage photographs have public licence and attribution links. Seven manufacturer marks are displayed for identification. John Deere and KIOTI currently use text labels.
