@@ -1,3 +1,4 @@
+import { ownershipSections } from '../../../src/data/ownership';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Breadcrumb } from '../../../src/ui/breadcrumb';
@@ -54,6 +55,11 @@ export default async function Model(props: Props) {
     {['john-deere-1023e', 'john-deere-1025r', 'john-deere-1026r', 'john-deere-2025r'].includes(model.slug) && <p><Link href="/tools/service-lookup">Find filters and fluids by tractor PIN</Link></p>}
     {['john-deere-1023e', 'john-deere-1025r', 'john-deere-2025r'].includes(model.slug) && <p><Link href="/tools/tractor-recall-lookup">Check U.S. recall notices</Link></p>}
     <p>Specifications are listed by market and configuration. Verify that the referenced publication applies to your machine before ordering parts or planning service. Specifications without a verified value are unavailable.</p>
+    {ownershipSections[model.slug]?.map(([heading, content]) => <section key={heading}>
+      <h2>{heading}</h2><p>{content}</p>
+    </section>)}
+    {model.manufacturerId === 'Massey Ferguson' && model.slug.includes('-gc17') && <p><a href={sources.mfBrochure.url}>Check the earlier GC1700 brochure and attachment tables</a></p>}
+    {ownershipSections[model.slug] && <p><Link href="/manuals">Find the operator manual for your model</Link> · <Link href="/tools/service-lookup">Check available service data</Link></p>}
     {serviceVariant && <p><a href="#service-data">Jump to fluid capacities and service</a></p>}
     {variants.map(({ variant, entries }) => {
       return <section className="catalogue-section" key={variant.id} id={variant === serviceVariant ? 'service-data' : undefined}>

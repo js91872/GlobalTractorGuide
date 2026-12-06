@@ -3,9 +3,12 @@ import { expansionModels, expansionSources } from "./expansion.ts";
 
 import { deereCompactService, deereCompactSources } from './deere-compact-service.ts';
 
+import { addOwnershipRecords, ownershipSources } from './ownership.ts';
+
 const reviewedOn = '2026-12-03';
 export const sources: Record<string, Source> = {
   ...expansionSources,
+  ...ownershipSources,
   ...deereCompactSources,
   kubotaL: { id: 'kubotaL', publisher: 'Kubota USA', title: 'L02 series brochure', url: 'https://www.kubotausa.com/docs/default-source/brochure-sheets/l02-brochure94d1fc18-71d8-40e0-b75a-1b8f1a52a115.pdf#page=3', reviewedOn },
   deereServiceEarly: { id: 'deereServiceEarly', publisher: 'John Deere', title: '1025R worldwide replacement parts guide through HJ100000', url: 'https://www.deere.com/assets/pdfs/region-4/rpg-parts/1025r%28till-hj100000%29-cut-rpg.pdf', reviewedOn: '2026-12-04' },
@@ -17,7 +20,7 @@ export const sources: Record<string, Source> = {
   kubota: { id: 'kubota', publisher: 'Kubota USA', title: 'BX series brochure', url: 'https://www.kubotausa.com/docs/default-source/brochure-sheets/bx-series-brochure.pdf#page=13', edition: 'US brochure, specifications page', reviewedOn },
   kubotaManual: { id: 'kubotaManual', publisher: 'Kubota Corporation', title: 'BX1880 / BX2380 / BX2680 U.S. operator manual', url: 'https://www.gartontractor.com/resources/manuals/kubota-bx1880-bx2380-bx2680-k2871-7131-8-operator-manual', edition: 'U.S. ROPS edition K2871-7131-8', reviewedOn: '2026-12-04' },
   mf: { id: 'mf', publisher: 'Massey Ferguson', title: 'US subcompact specifications', url: 'https://www.masseyferguson.com/en_us/products/tractors/sub-compact/', reviewedOn },
-  case: { id: 'case', publisher: 'Case IH', title: 'Farmall Compact brochure', url: 'https://assets.cnhindustrial.com/caseih/NAFTA/NAFTAASSETS/Products/Tractors/Farmall-C-Compact-Series/Brochures/CIH22041801_Farmall_Compact_Series_Brochure_Pages.pdf#page=30', edition: 'CIH22041801', reviewedOn },
+  case: { id: 'case', publisher: 'Case IH', title: 'Farmall Compact C Series II brochure', url: 'https://assets.cnhindustrial.com/caseih/NAFTA/NAFTAASSETS/Products/Tractors/Farmall-C-Compact-Series/Brochures/Farmall_Compact_C_Brochure_06-19_CIH19051501_Pages.pdf#page=8', edition: 'CIH19051501, 2019', reviewedOn: '2026-12-06' },
 };
 
 function quantity(amount: number, unit: string, sourceId: string, locator: string): Evidence<Quantity> {
@@ -89,19 +92,32 @@ const mf: TractorModel[] = [
 }));
 
 const caseIH: TractorModel[] = [
-  { name: 'Farmall 35C', power: 35, gear: 29.7, hst: 28 },
-  { name: 'Farmall 40C', power: 40, gear: 34, hst: 32 },
-].map(({ name, power, gear, hst }) => ({
+  { name: 'Farmall 35C', power: 35, gear: 29.7, hst: 28, cab: false, tank: 40, height: 93.5, weight: 3175 },
+  { name: 'Farmall 40C', power: 40, gear: 34, hst: 32, cab: true, tank: 47, height: 88.5, weight: 3803 },
+].map(({ name, power, gear, hst, cab, tank, height, weight }) => ({
   name, slug: 'case-ih-' + name.toLowerCase().replace(' ', '-'), manufacturerId: 'Case IH',
   variants: [
     { name: 'Mechanical shuttle', id: 'gear', transmission: '12 × 12 mechanical shuttle', pto: gear },
     { name: 'Hydrostatic', id: 'hst', transmission: '3-range hydrostatic', pto: hst },
   ].map(({ name, id, transmission, pto }) => ({
-    name, id, market: 'US',
-    engine: { ratedPower: quantity(power, 'hp at 2,600 rpm', 'case', 'Engine HP'), displacement: quantity(1.9, 'L', 'case', 'Engine displacement') },
+    name: name + (cab ? ' · cab' : ' · non-cab'), id, market: 'US',
+    engine: { cylinders: { value: 3, sourceId: 'case', locator: 'Engine type' }, ratedPower: quantity(power, 'hp at 2,600 rpm', 'case', 'Engine HP'), displacement: quantity(1.9, 'L', 'case', 'Engine displacement') },
     emissions: { value: 'Tier 4 B/Final', sourceId: 'case', locator: 'Engine type' },
     transmission: { value: transmission, sourceId: 'case', locator: 'Transmission / PTO' },
-    pto: { ratedPower: quantity(pto, 'PTO hp', 'case', 'PTO HP by transmission'), rearSpeed: quantity(540, 'rpm', 'case', 'Standard PTO speed') },
+    pto: { ratedPower: quantity(pto, 'PTO hp', 'case', 'PTO HP by transmission'), rearSpeed: quantity(540, 'rpm', 'case', 'Standard PTO speed'), midSpeed: { ...quantity(2000, 'rpm', 'case', 'Mid-PTO speed'), basis: 'Optional' } },
+    hitch: { value: 'Category I', sourceId: 'case', locator: 'Three-point hitch' },
+    hydraulics: {
+      implementFlow: quantity(8.2, 'US gal/min', 'case', 'Hydraulic pump flow'),
+      lift: { ...quantity(1433, 'lb', 'case', 'Three-point lift'), basis: '24 in. behind ball ends' },
+    },
+    dimensions: {
+      width: { ...quantity(66.4, 'in', 'case', 'Overall width'), basis: 'Standard wheels and tyres' },
+      wheelbase: quantity(66, 'in', 'case', 'Wheelbase'),
+      height: { ...quantity(height, 'in', 'case', 'Height to top'), basis: cab ? 'To top of cab' : 'To top of ROPS' },
+      mass: { ...quantity(weight, 'lb', 'case', 'Weight'), basis: cab ? 'Cab brochure configuration' : 'Non-cab brochure configuration' },
+    },
+    capacities: [{ value: { system: 'Fuel tank', capacity: { amount: tank, unit: 'L' } }, sourceId: 'case', locator: 'Fuel capacity' }],
+    implements: [{ value: { name: 'L350A loader', requirements: 'Confirm mount, carrier and load measurement point for the tractor and attachment quoted.' }, sourceId: 'caseLoader', locator: 'Compatible tractor models' }],
   })),
 }));
 
@@ -234,4 +250,4 @@ export const researchModels: TractorModel[] = [...kubota, ...kubotaL, ...mf, ...
   ...model,
   variants: model.slug === 'john-deere-1023e' ? [...model.variants, ...deereCompactService('1023E')] : model.variants,
   overview: model.overview ?? modelNotes[model.slug],
-}));
+})).map(addOwnershipRecords);
