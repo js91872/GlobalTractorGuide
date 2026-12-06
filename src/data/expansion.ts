@@ -4,7 +4,7 @@ const urls = {
   lx: ['Kubota USA', 'LX20 brochure', 'https://www.kubotausa.com/docs/default-source/brochure-sheets/3524_kubota_ktc_lx20_brochure_v9.pdf#page=16'],
   lxDimensions: ['Kubota USA', 'LX20 brochure dimensions with R1 tyres', 'https://www.kubotausa.com/docs/default-source/brochure-sheets/3524_kubota_ktc_lx20_brochure_v9.pdf#page=17'],
   deere2025Late: ['John Deere', '2025R replacement parts guide LV588952, HH100001 onward', 'https://www.deere.com/assets/pdfs/common/parts-and-service/manuals-training/2025r-compact-utility-tractor-hh100001-worldwide-edition.pdf#page=1'],
-  deere2025Early: ['John Deere', '2025R capacities through HH100000', 'https://jdparts.deere.com/partsmkt/unsecured/document/english/checklst/2R_Series_Compact_Utility_Tractors_2025R_HH100000_2032R_GH100007.pdf#page=2'],
+  deere2025Early: ['John Deere', '2025R filter and capacity guide through HH100000', 'https://www.deere.com/assets/pdfs/common/qrg/2r-series-compact-utility-tractors-2025r-hh100000-2032r-gh100007.pdf'],
   t25Manual: ['TYM', 'T25NH North American operator manual, appendix H-3', 'https://tym-new.euwest01.umbraco.io/media/qn2bekx1/t25nh-1181_912_002_0-_operator_manual_na_221213.pdf#page=125'],
   t25: ['TYM USA', 'T25 North American technical specifications', 'https://www.tym.world/en-us/products/tractors/series-2/t25-na'],
   tym: ['TYM USA', 'T224, T254 and T264 technical specifications', 'https://mv.tym.world/en-us/products/tractors/series-1/t224'],
@@ -184,6 +184,7 @@ expansionModels.find(({ slug }) => slug === 'john-deere-2025r')!.variants.push({
     sourceId: 'deere2025Early', locator: '2025R capacities, PDF p. 2',
     basis: 'Approximate, guide applies through HH100000',
   })),
+  filters: [{ value: { system: 'Engine oil', partNumber: 'M806418', serialApplicability: 'Through HH100000 in this guide' }, sourceId: 'deere2025Early', locator: 'Engine oil filter, PDF p. 1' }],
 });
 
 expansionModels.find(({ slug }) => slug === 'john-deere-2025r')!.variants.push({

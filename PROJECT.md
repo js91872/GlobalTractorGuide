@@ -91,3 +91,12 @@ The 1025R, BX2380, MF 135, 2025R, LX2620 and T25 remain priorities. The next fou
 | KIOTI CS2220 | 320 | 18 | 7.09 |
 
 The LX20 dimensions, early 2025R service capacities, US T25 dimensions and original MF 135 test context received a source-backed update. Keep loader rankings open until complete configuration and load-point evidence is available. The tractor loan calculator now supports two offers and financed fees. Review both production hostnames and the reviewed page inventory before turning on indexing.
+
+### Tractor identification pilot
+
+- [x] Add browser-local Deere service-guide matching for supported 1025R and 2025R PIN series.
+- [x] Publish a curated U.S. recall lookup with links to manufacturer confirmation and CPSC remedies.
+- [ ] Extend source coverage through editorial review of additional CPSC notices and OEM service publications.
+
+- [x] Add brand and model selection, Deere 1023E/1026R service records, and the U.S. Kubota BX1880/BX2380/BX2680 manual edition.
+- [ ] Verify OEM Kubota filter fitment by serial and add further brand coverage.
