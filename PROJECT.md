@@ -100,3 +100,9 @@ The LX20 dimensions, early 2025R service capacities, US T25 dimensions and origi
 
 - [x] Add brand and model selection, Deere 1023E/1026R service records, and the U.S. Kubota BX1880/BX2380/BX2680 manual edition.
 - [ ] Verify OEM Kubota filter fitment by serial and add further brand coverage.
+
+### First ownership content expansion
+
+- [x] Strengthen Case IH 35C/40C, Massey Ferguson GC1723E/GC1725M, and New Holland WORKMASTER 35/40 profiles.
+- [x] Improve relevant buying comparisons and expose documentation and service coverage before lookup.
+- [ ] Continue the model audit with the Kubota BX23S and L/LX group.

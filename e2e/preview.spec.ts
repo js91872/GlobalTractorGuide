@@ -44,7 +44,7 @@ test('preview has no broken internal links and blocks indexing', async ({ page, 
     const links = await page.locator('a[href^="/"]').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')!.split('#')[0]));
     pending.push(...links);
   }
-  expect(checked.size).toBe(76);
+  expect(checked.size).toBe(77);
   expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
   expect(await (await request.get('/sitemap.xml')).text()).not.toContain('<loc>');
   expect((await request.get('/tools/unlisted')).status()).toBe(404);
@@ -213,4 +213,26 @@ test('model specifications consolidate sources and show licensed photos where av
   await expect(page.locator('.model-photo')).toHaveCount(0);
   await expect(page.locator('.spec-table a')).toHaveCount(0);
   await expect(page.locator('#technical-sources').getByRole('link').first()).toBeVisible();
+});
+
+test('ownership content surfaces source-scoped Workmaster service figures and recall coverage', async ({ page }) => {
+  await page.goto('/comparisons/new-holland-workmaster-35-vs-new-holland-workmaster-40');
+  await expect(page.getByRole('heading', { name: 'Gear and hydrostatic PTO ratings' })).toBeVisible();
+  await expect(page.getByRole('table').getByText('32 PTO hp')).toBeVisible();
+
+  await page.goto('/manuals');
+  await expect(page.getByText('Serial applicability: LSM0W40RCP0014022 and after')).toBeVisible();
+  await page.goto('/tools/service-lookup');
+  await page.getByLabel('Tractor brand').selectOption('New Holland');
+  await page.getByRole('combobox', { name: 'Tractor model', exact: true }).selectOption('new-holland-workmaster-40');
+  const configuration = page.getByLabel('Tractor and market');
+  await expect(configuration.locator('option[value="new-holland-workmaster-40/us-92157413"]')).toContainText('fluid capacities, service intervals, manual');
+  await configuration.selectOption('new-holland-workmaster-40/us-92157413');
+  await page.getByRole('button', { name: 'Look up data' }).click();
+  await expect(page.getByRole('status')).toContainText('Engine oil with filter: 5.5 L');
+  await expect(page.getByRole('status')).toContainText('every 300 hours');
+
+  await page.goto('/tools/tractor-recall-lookup');
+  await expect(page.getByRole('link', { name: /CPSC 24-377/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /CPSC 20-706/ })).toBeVisible();
 });

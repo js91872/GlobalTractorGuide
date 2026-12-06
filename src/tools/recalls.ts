@@ -1,5 +1,5 @@
 export const deereRecallPage = 'https://www.deere.com/en-us/parts-owner-support/recall-information';
-const notices: {
+export const notices: {
   id: string;
   title: string;
   date: string;

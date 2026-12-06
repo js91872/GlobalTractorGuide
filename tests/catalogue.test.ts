@@ -27,8 +27,8 @@ test('launch inventory contains 32 distinct models with matchable markets and ev
 });
 
 test('curated comparisons point to different source-backed models', () => {
-  assert.equal(comparisons.length, 10);
-  assert.equal(new Set(comparisons.map(({ slug }) => slug)).size, 10);
+  assert.equal(comparisons.length, 11);
+  assert.equal(new Set(comparisons.map(({ slug }) => slug)).size, 11);
   for (const { first, second, note } of comparisons) {
     assert.ok(first && second);
     assert.notEqual(first.slug, second.slug);

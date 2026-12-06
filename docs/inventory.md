@@ -3,13 +3,13 @@
 | Content | Routes |
 | --- | ---: |
 | Source-backed tractor model profiles | 32 |
-| Side-by-side comparisons | 10 |
+| Side-by-side comparisons | 11 |
 | Maintenance and documentation guides | 5 |
 | Interactive calculators and lookup tools | 6 |
-| Model-specific operator manual entries | 4 |
-| Manufacturer publication portals | 4 |
+| Model-specific operator manual entries | 7 |
+| Manufacturer publication portals | 6 |
 
-The 53 model, comparison, guide and tool pages exclude directories, legal pages and the separate manual index.
+The 54 model, comparison, guide and tool pages exclude directories, legal pages and the separate manual index.
 
 ## Model profiles
 

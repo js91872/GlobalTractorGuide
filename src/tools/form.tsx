@@ -16,6 +16,16 @@ const variants = researchModels.flatMap((model) => model.variants.map((variant) 
   variant,
 })));
 
+function coverageLabel(variant: (typeof variants)[number]['variant']) {
+  const coverage = [
+    variant.capacities?.some(({ value }) => value.system !== 'Fuel tank') ? 'fluid capacities' : variant.capacities?.length ? 'fuel tank' : '',
+    variant.service?.length ? 'service intervals' : '',
+    variant.filters?.length ? 'OEM filters' : '',
+    variant.manuals?.length ? 'manual' : '',
+  ].filter(Boolean);
+  return coverage.length ? coverage.join(', ') : 'specifications only';
+}
+
 export default function ToolForm({ id }: { id: Exclude<ToolId, 'tractor-recall-lookup'> }) {
   const [result, setResult] = useState<string[]>([]);
   const [referenceIds, setReferenceIds] = useState<string[]>([]);
@@ -154,7 +164,7 @@ export default function ToolForm({ id }: { id: Exclude<ToolId, 'tractor-recall-l
         <label>Tractor and market<select required disabled={!selectedModel} value={configuration} onChange={(event) => changeConfiguration(event.currentTarget.value)}>
           <option value="">Choose a configuration</option>
           {canUsePin && <option value={'pin/' + modelName}>John Deere {modelName} by PIN</option>}
-          {modelVariants.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
+          {modelVariants.map((option) => <option key={option.key} value={option.key}>{option.label} — {coverageLabel(option.variant)}</option>)}
         </select></label>
         {usesPin && <>
           <label>Tractor PIN or eight-character serial suffix
