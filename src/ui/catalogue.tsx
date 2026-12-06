@@ -10,8 +10,8 @@ export function formatEvidence(value?: Evidence<Quantity | string | number>) {
   return typeof figure === 'object' ? figure.amount + ' ' + figure.unit : String(figure);
 }
 
-export function SpecValue({ evidence }: { evidence?: Evidence<Quantity | string | number> }) {
-  return <>{formatEvidence(evidence)}{evidence?.basis && <small>{evidence.basis}</small>}{evidence && <small><a href={sources[evidence.sourceId].url} title={evidence.locator}>{sources[evidence.sourceId].publisher}</a></small>}</>;
+export function SpecValue({ evidence, showSource = true }: { evidence?: Evidence<Quantity | string | number>; showSource?: boolean }) {
+  return <>{formatEvidence(evidence)}{evidence?.basis && <small>{evidence.basis}</small>}{showSource && evidence && <small><a href={sources[evidence.sourceId].url} title={evidence.locator}>{sources[evidence.sourceId].publisher}</a></small>}</>;
 }
 
 export const specs: [string, (variant: TractorVariant) => Evidence<Quantity | string | number> | undefined][] = [
