@@ -105,7 +105,7 @@ The LX20 dimensions, early 2025R service capacities, US T25 dimensions and origi
 
 - [x] Strengthen Case IH 35C/40C, Massey Ferguson GC1723E/GC1725M, and New Holland WORKMASTER 35/40 profiles.
 - [x] Improve relevant buying comparisons and expose documentation and service coverage before lookup.
-- [ ] Continue the model audit with the Kubota BX23S and L/LX group.
+- [x] Complete the priority Kubota BX23S and L/LX ownership content batch.
 
 ### Pre-index launch polish
 
@@ -117,3 +117,6 @@ The LX20 dimensions, early 2025R service capacities, US T25 dimensions and origi
 
 - [x] Verify manual-edition fluid capacities and engine-oil intervals for the Kubota batch and add the licensed L2502 photo.
 - [ ] Verify image rights for the remaining five models as suitable photos become available.
+
+- [x] Expand the eight additional KIOTI, Mahindra, Solis and TYM profiles and centralize model photo credits.
+- [x] Audit 68 canonical HTML pages and 12 filtered URLs in both build modes. See [publishing audit](docs/verification.md#publishing-audit--9-december-2026).

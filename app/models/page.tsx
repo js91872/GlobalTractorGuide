@@ -4,9 +4,18 @@ import { researchModels } from '../../src/data/catalogue';
 import { manufacturers } from '../../src/data/manufacturers';
 import { marketLabel, markets } from '../../src/ui/catalogue';
 
-export const metadata: Metadata = { title: 'Tractor model search', description: 'Find sourced tractor specifications by make, model and market.', alternates: { canonical: '/models' } };
+import { indexingEnabled } from '../../src/data/site';
+
+const catalogueMetadata: Metadata = { title: 'Tractor model search', description: 'Find sourced tractor specifications by make, model and market.', alternates: { canonical: '/models' } };
 type Query = Record<string, string | string[] | undefined>;
 function value(query: Query, key: string) { return typeof query[key] === 'string' ? query[key].trim().slice(0, 100) : ''; }
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Query> }): Promise<Metadata> {
+  const query = await searchParams;
+  const filtered = ['q', 'brand', 'market'].some((key) =>
+    [query[key]].flat().some((entry) => entry?.trim()));
+  return filtered ? { ...catalogueMetadata, robots: { index: false, follow: indexingEnabled } } : catalogueMetadata;
+}
+
 const normalized = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 export default async function Models({ searchParams }: { searchParams: Promise<Query> }) {
