@@ -192,7 +192,7 @@ test('service lookup filters configurations by brand and model and supports expa
 
 test('model specifications consolidate sources and show licensed photos where available', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const slug of ['john-deere-1025r', 'massey-ferguson-135', 'solis-26-hst']) {
+  for (const slug of ['john-deere-1025r', 'massey-ferguson-135', 'solis-26-hst', 'kubota-l2502']) {
     const response = await page.goto('/models/' + slug);
     expect(response?.ok()).toBe(true);
     await expect(page.locator('.spec-table a')).toHaveCount(0);
@@ -248,6 +248,7 @@ test('Kubota ownership pages and the manual directory show document editions', a
   await page.goto('/models/kubota-bx23s');
   await expect(page.getByRole('heading', { name: 'Buying a BX23S with a backhoe' })).toBeVisible();
   await expect(page.getByRole('link', { name: /operator manual.*K2992-7121-8/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /Engine oil with filter/ })).toContainText('3.3 L');
   await page.goto('/manuals');
   await expect(page.getByRole('link', { name: /LX4020 operator manual.*6F170-6313-2/ })).toHaveCount(2);
 });

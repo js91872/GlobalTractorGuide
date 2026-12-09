@@ -114,3 +114,6 @@ The LX20 dimensions, early 2025R service capacities, US T25 dimensions and origi
 - [x] Expand the six priority Kubota profiles and add seven model-to-manual references with document editions.
 - [ ] Verify the redirect on the public proxy after deploying. Check www and apex, including a nested path and query.
 - [ ] Verify the intentional indexing hold before any separate search launch.
+
+- [x] Verify manual-edition fluid capacities and engine-oil intervals for the Kubota batch and add the licensed L2502 photo.
+- [ ] Verify image rights for the remaining five models as suitable photos become available.
