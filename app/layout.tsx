@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { PageSharing } from '../src/ui/page-sharing';
 import { Icon } from '../src/ui/icon';
 import './style.css';
 import { indexingEnabled, siteUrl } from '../src/data/site';
@@ -26,6 +27,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <Link className="action header-search" href="/models"><Icon name="search" /> Search</Link>
     </div></header>
     <main id="main">{children}</main>
-    <footer><div className="wrap bar"><span>Global Tractor Guide</span><nav aria-label="Footer"><Link href="/about">About</Link><Link href="/policy/contact">Contact us</Link><Link href="/policy/privacy">Privacy</Link><Link href="/policy/terms">Terms</Link><Link href="/policy/disclaimer">Disclaimer</Link><Link href="/policy/copyright">Copyright</Link><Link href="/credits">Image credits</Link><Link href="/policy/affiliate">Affiliate disclosure</Link></nav></div></footer>
+    <footer><div className="wrap"><PageSharing /><div className="bar"><nav aria-label="Footer"><Link href="/about">About</Link><Link href="/policy/contact">Contact us</Link><Link href="/policy/privacy">Privacy</Link><Link href="/policy/terms">Terms</Link><Link href="/policy/disclaimer">Disclaimer</Link><Link href="/policy/copyright">Copyright</Link><Link href="/credits">Image credits</Link><Link href="/policy/affiliate">Affiliate disclosure</Link></nav></div><p className="footer-copyright">© {new Date().getUTCFullYear()} Global Tractor Guide. All rights reserved.</p></div></footer>
   </body></html>;
 }
