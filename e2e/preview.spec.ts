@@ -75,7 +75,7 @@ test('invalid loan term shows an error and clears the prior result', async ({ pa
   await page.getByLabel('Term in months', { exact: true }).fill('12.5');
   await page.getByRole('button', { name: 'Calculate' }).click();
   await expect(page.getByRole('main').getByRole('alert')).toContainText('1 to 600 months');
-  await expect(page.getByRole('status', { includeHidden: true })).toBeEmpty();
+  await expect(page.getByRole('main').getByRole('status', { includeHidden: true })).toBeEmpty();
 });
 
 test('homepage search and catalogue filters return the correct models', async ({ page }) => {
