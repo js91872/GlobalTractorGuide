@@ -13,7 +13,7 @@ for (const [slug, values, result] of examples) {
     await page.goto('/tools/' + slug);
     for (const [index, value] of values.entries()) await page.locator('form input').nth(index).fill(value);
     await page.getByRole('button', { name: 'Calculate' }).click();
-    await expect(page.getByRole('status')).toContainText(result);
+    await expect(page.getByRole('main').getByRole('status')).toContainText(result);
   });
 }
 
@@ -23,11 +23,11 @@ test('service lookup labels absent schedules and returns recorded capacity', asy
   await page.getByRole('combobox', { name: 'Tractor model', exact: true }).selectOption('kubota-bx2380');
   await page.getByLabel('Tractor and market').selectOption('kubota-bx2380/us-brochure');
   await page.getByRole('button', { name: 'Look up data' }).click();
-  await expect(page.getByRole('status')).toContainText('Fuel tank: 25 L');
-  await expect(page.getByRole('status')).toContainText('Verified service intervals unavailable.');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Fuel tank: 25 L');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Verified service intervals unavailable.');
   await page.getByLabel('Tractor and market').selectOption('kubota-bx2380/us-operator-manual');
   await page.getByRole('button', { name: 'Look up data' }).click();
-  await expect(page.getByRole('status')).toContainText('first service at 50 hours');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('first service at 50 hours');
   await expect(page.getByRole('link', { name: /BX1880.*U.S. operator manual/ })).toBeVisible();
 });
 
@@ -71,7 +71,7 @@ test('invalid loan term shows an error and clears the prior result', async ({ pa
   await page.getByLabel('Annual percentage rate (%)', { exact: true }).fill('0');
   await page.getByLabel('Term in months', { exact: true }).fill('12');
   await page.getByRole('button', { name: 'Calculate' }).click();
-  await expect(page.getByRole('status')).toContainText('1,000');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('1,000');
   await page.getByLabel('Term in months', { exact: true }).fill('12.5');
   await page.getByRole('button', { name: 'Calculate' }).click();
   await expect(page.getByRole('main').getByRole('alert')).toContainText('1 to 600 months');
@@ -114,8 +114,8 @@ test('tractor loan compares two quotes with a financed fee', async ({ page }) =>
   await page.getByLabel('Offer B term in months').fill('24');
   await page.getByLabel('Offer B financed fee').fill('240');
   await page.getByRole('button', { name: 'Calculate' }).click();
-  await expect(page.getByRole('status')).toContainText('Offer B monthly payment: 510');
-  await expect(page.getByRole('status')).toContainText('Difference in total repayment (B minus A): 240');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Offer B monthly payment: 510');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Difference in total repayment (B minus A): 240');
 });
 
 test('contact page offers email and explains how to report corrections', async ({ page }) => {
@@ -135,14 +135,14 @@ test('matches Deere service guides by PIN and clears results when the input chan
   const pin = page.getByLabel('Tractor PIN or eight-character serial suffix');
   await pin.fill('1LV2025RCHH100001');
   await page.getByRole('button', { name: 'Look up data' }).click();
-  await expect(page.getByRole('status')).toContainText('Engine oil with filter: 2.7 L');
-  await expect(page.getByRole('status')).toContainText('M806418');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Engine oil with filter: 2.7 L');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('M806418');
   await expect(page.getByRole('link', { name: 'Find the matching John Deere operator manual' })).toBeVisible();
   expect(page.url()).not.toContain('HH100001');
 
   await pin.fill('HH100000');
   await page.getByRole('button', { name: 'Look up data' }).click();
-  await expect(page.getByRole('status')).toContainText('Engine oil with filter: 3.2 L');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Engine oil with filter: 3.2 L');
   await pin.fill('unknown');
   await page.getByRole('button', { name: 'Look up data' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'does not match' })).toBeVisible();
@@ -153,13 +153,13 @@ test('recall lookup links to manufacturer confirmation and handles uncovered mod
   await page.goto('/tools/tractor-recall-lookup');
   const model = page.getByLabel('John Deere tractor model');
   await model.selectOption('1025R');
-  await expect(page.getByRole('status')).toContainText('24-377');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('24-377');
   await expect(page.getByRole('link', { name: 'Check your PIN with John Deere' })).toBeVisible();
   await model.selectOption('4052R');
-  await expect(page.getByRole('status')).toContainText('400381–403424');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('400381–403424');
   await model.selectOption('other');
-  await expect(page.getByRole('status')).toContainText('No matching notice in our records');
-  await expect(page.getByRole('status')).not.toContainText('24-377');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('No matching notice in our records');
+  await expect(page.getByRole('main').getByRole('status')).not.toContainText('24-377');
 });
 
 
@@ -175,7 +175,7 @@ test('service lookup filters configurations by brand and model and supports expa
     await expect(configuration.locator('option[value^="pin/"]')).toHaveCount(0);
     await configuration.selectOption(slug + '/us-operator-manual');
     await page.getByRole('button', { name: 'Look up data' }).click();
-    await expect(page.getByRole('status')).toContainText('Engine oil with filter: ' + capacity + ' L');
+    await expect(page.getByRole('main').getByRole('status')).toContainText('Engine oil with filter: ' + capacity + ' L');
   }
   await brand.selectOption('John Deere');
   await expect(configuration).toBeDisabled();
@@ -185,8 +185,8 @@ test('service lookup filters configurations by brand and model and supports expa
     await configuration.selectOption('pin/' + name);
     await page.getByLabel('Tractor PIN or eight-character serial suffix').fill(serial);
     await page.getByRole('button', { name: 'Look up data' }).click();
-    await expect(page.getByRole('status')).toContainText('Engine oil filter: M806418');
-    await expect(page.getByRole('status')).toContainText('JJ' + (name === '1023E' ? '117914' : '202259'));
+    await expect(page.getByRole('main').getByRole('status')).toContainText('Engine oil filter: M806418');
+    await expect(page.getByRole('main').getByRole('status')).toContainText('JJ' + (name === '1023E' ? '117914' : '202259'));
   }
 });
 
@@ -227,8 +227,8 @@ test('ownership content surfaces source-scoped Workmaster service figures and re
   await expect(configuration.locator('option[value="new-holland-workmaster-40/us-92157413"]')).toContainText('fluid capacities, service intervals, manual');
   await configuration.selectOption('new-holland-workmaster-40/us-92157413');
   await page.getByRole('button', { name: 'Look up data' }).click();
-  await expect(page.getByRole('status')).toContainText('Engine oil with filter: 5.5 L');
-  await expect(page.getByRole('status')).toContainText('every 300 hours');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('Engine oil with filter: 5.5 L');
+  await expect(page.getByRole('main').getByRole('status')).toContainText('every 300 hours');
 
   await page.goto('/tools/tractor-recall-lookup');
   await expect(page.getByRole('link', { name: /CPSC 24-377/ })).toBeVisible();
