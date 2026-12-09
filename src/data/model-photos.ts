@@ -9,6 +9,15 @@ type ModelPhoto = {
 };
 
 export const modelPhotos: Partial<Record<string, ModelPhoto>> = {
+  'kubota-l2502': {
+    alt: 'Kubota L2502 tractor with an LA526 loader at Sonoma Raceway',
+    width: 1000,
+    height: 794,
+    source: 'https://commons.wikimedia.org/wiki/File:Kubota_L2502_Sonoma_2026.jpg',
+    credit: 'TaurusEmerald',
+    license: 'CC BY-SA 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
   'john-deere-1025r': {
     alt: 'John Deere 1025R tractor driving in Petrolia, Ontario',
     width: 1200,

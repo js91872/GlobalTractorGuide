@@ -5,10 +5,13 @@ import { deereCompactService, deereCompactSources } from './deere-compact-servic
 
 import { addOwnershipRecords, ownershipSources } from './ownership.ts';
 
+import { addKubotaManual, kubotaManualSources } from './kubota-manuals.ts';
+
 const reviewedOn = '2026-12-03';
 export const sources: Record<string, Source> = {
   ...expansionSources,
   ...ownershipSources,
+  ...kubotaManualSources,
   ...deereCompactSources,
   kubotaL: { id: 'kubotaL', publisher: 'Kubota USA', title: 'L02 series brochure', url: 'https://www.kubotausa.com/docs/default-source/brochure-sheets/l02-brochure94d1fc18-71d8-40e0-b75a-1b8f1a52a115.pdf#page=3', reviewedOn },
   deereServiceEarly: { id: 'deereServiceEarly', publisher: 'John Deere', title: '1025R worldwide replacement parts guide through HJ100000', url: 'https://www.deere.com/assets/pdfs/region-4/rpg-parts/1025r%28till-hj100000%29-cut-rpg.pdf', reviewedOn: '2026-12-04' },
@@ -250,4 +253,4 @@ export const researchModels: TractorModel[] = [...kubota, ...kubotaL, ...mf, ...
   ...model,
   variants: model.slug === 'john-deere-1023e' ? [...model.variants, ...deereCompactService('1023E')] : model.variants,
   overview: model.overview ?? modelNotes[model.slug],
-})).map(addOwnershipRecords);
+})).map(addOwnershipRecords).map(addKubotaManual);

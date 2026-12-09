@@ -6,7 +6,7 @@
 | Side-by-side comparisons | 11 |
 | Maintenance and documentation guides | 5 |
 | Interactive calculators and lookup tools | 6 |
-| Model-specific operator manual entries | 7 |
+| Model-specific operator manual entries | 14 |
 | Manufacturer publication portals | 6 |
 
 The 54 model, comparison, guide and tool pages exclude directories, legal pages and the separate manual index.

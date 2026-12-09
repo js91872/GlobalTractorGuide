@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { modelPhotos } from '../../src/data/model-photos';
 
 export const metadata: Metadata = { title: 'Photo and logo credits', description: 'Sources, licenses and credits for photographs and manufacturer marks.', alternates: { canonical: '/credits' } };
 
@@ -9,6 +10,10 @@ const photos = [
   ['John Deere tractor ploughing', 'Scottish Government', 'https://commons.wikimedia.org/wiki/File:John_Deere_tractor_ploughing_(4251027220).jpg', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0/'],
   ['Trator Massey Ferguson', 'Eduardo Gerhardt Martins', 'https://commons.wikimedia.org/wiki/File:Trator_Massey_Ferguson.jpg', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
 ];
+for (const photo of Object.values(modelPhotos)) {
+  if (photo) photos.push([photo.alt, photo.credit, photo.source, photo.license, photo.licenseUrl]);
+}
+
 const logos = [
   ['Solis', 'https://solisworld.com/wp-content/uploads/2024/08/solis-blue-logo.png'],
   ['New Holland Agriculture', 'https://commons.wikimedia.org/wiki/File:New_Holland_Logo_2023.png'],

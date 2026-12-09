@@ -21,7 +21,7 @@ export async function generateMetadata(props: Props) {
     'john-deere-1025r': 'John Deere 1025R engine and PTO specs, plus oil capacity, service intervals and filter numbers for HJ100001 and later.',
     'kubota-bx2380': 'Kubota BX2380 US specifications, including PTO power, dimensions, engine oil capacity with filter and operator manual service intervals.',
   };
-  return { title: model.manufacturerId + ' ' + model.name + (model.slug === 'john-deere-1026r' ? ' service specs and filters' : ' specifications'), description: serviceDescription[model.slug] ?? 'Compare sourced engine, PTO, transmission and maintenance information for the ' + model.manufacturerId + ' ' + model.name + '.', alternates: { canonical: '/models/' + model.slug } };
+  return { title: model.manufacturerId + ' ' + model.name + (model.slug === 'john-deere-1026r' ? ' service specs and filters' : ' specifications'), description: serviceDescription[model.slug] ?? 'Compare sourced engine, PTO, transmission and configuration information for the ' + model.manufacturerId + ' ' + model.name + '.', alternates: { canonical: '/models/' + model.slug } };
 }
 export default async function Model(props: Props) {
   const model = await getModel(props);
