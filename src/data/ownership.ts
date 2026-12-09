@@ -30,6 +30,30 @@ export const ownershipSources = {
 } satisfies Record<string, Source>;
 
 export const ownershipSections: Partial<Record<string, readonly (readonly [string, string])[]>> = {
+  'kubota-bx23s': [
+    ['Buying a BX23S with a backhoe', 'Check the loader and backhoe tags against the manual. Kubota publishes LA340 and LA340S loader configurations and identifies the BT603 backhoe. Check whether the carrier is pin-on or quick attach before pricing a replacement bucket. Ask the seller to show which three-point hitch parts come with the tractor if you also plan to use rear-mounted tools.'],
+    ['Choose the right cover', 'The linked K2992-7121-8 manual names the BX23S tractor, LA340 loader and BT603 backhoe. Check the equipment list on the cover against your machine and find the separate attachment documentation if the model tag differs.'],
+  ],
+  'kubota-l2502': [
+    ['Compare gear and hydrostatic for your implement', 'The U.S. brochure lists 19.8 PTO hp for the gear version and 18.4 PTO hp with hydrostatic drive. An implement requiring 19 PTO hp illustrates why the transmission matters. Confirm its full requirements, including dimensions and hitch geometry, before selecting a tractor.'],
+    ['Check the loader and manual together', 'Kubota lists the LA526 for the L2502. Check the loader tag and carrier before buying pallet forks or a replacement bucket. For service, the TC880-1973-9 operator manual lists L2502 and L2502-1. Verify the full machine designation before selecting the schedule.'],
+  ],
+  'kubota-l3302': [
+    ['Choose between the L3302 and L3902', 'Both are listed for the LA526 loader. If the deciding job is rear-PTO work, compare implement demand against the documented transmission. The L3302 has 28 PTO hp with gear drive or 26.1 with hydrostatic, while the L3902 has 32.1 or 30.3 respectively.'],
+    ['Check the suffix before using a maintenance table', 'Operator manual TC820-1973-7 covers the L3302, L3902 and their -1 variants. Use the model and applicable transmission column before recording capacities or service intervals.'],
+  ],
+  'kubota-l3902': [
+    ['Separate shaft power from loader performance', 'The L3902 has more listed PTO power than the L3302 and Kubota pairs both with the LA526. When comparing used machines for bucket work, verify the carrier, bucket weight and actual loader configuration. A higher PTO figure by itself gives no loader rating.'],
+    ['Service documents for a used L3902', 'Check the model plate for the -1 suffix and use the matching section of manual TC820-1973-7. Ask which implements were supplied with the unit and keep their maintenance documents with the tractor manual.'],
+  ],
+  'kubota-l4802': [
+    ['Standard versus narrow configurations', 'Kubota lists a separate L4802 narrow configuration. Before choosing a machine for an orchard row or narrow gate, confirm the configuration and measure the fitted tyres and any carrier or bucket. The standard model figures on this page apply to the configurations listed in each table.'],
+    ['Check the loader rating at the point you need', 'Kubota pairs the L4802 with the LA766. Its 1,675 lb rating at the pin at full height and 2,147 lb rating at the pin at 1.5 metres describe different positions. Ask for the comparable load point and height when evaluating different carriers or loaders.'],
+  ],
+  'kubota-lx4020': [
+    ['Open station and cab ratings', 'The US brochure lists 32.6 PTO hp for the HSD configuration and 31.2 PTO hp for the HSDC. If the tractor will power an existing implement, check the suffix on the machine and use the corresponding PTO figure. Measure the actual overhead clearance with the fitted tyres.'],
+    ['Match the LX4020 manual to the tractor', 'Kubota document 6F170-6313-2 names the LX4020 alongside the LX3520 and LX3520SU. Use the LX4020 instructions for the equipment on the machine. Keep the loader or mower documentation separately and verify attachment fitment by its own model number.'],
+  ],
   'case-ih-farmall-35c': [
     ['Choosing the 35C transmission', 'The Series II brochure rates the mechanical shuttle at 29.7 PTO hp and the hydrostatic at 28 PTO hp. For a rear cutter, match its minimum PTO requirement to the transmission actually offered. For a mid-mounted attachment, confirm the optional 2,000 rpm PTO and the attachment mounting hardware are present.'],
     ['Loader and storage checks', 'Case IH lists the L350A on both the 35C and 40C. On the non-cab 35C from this brochure, measure the gate and overhead opening with the actual tyres, ROPS, and attached bucket. Ask for separate ratings at the lift height and forward load point you need.'],

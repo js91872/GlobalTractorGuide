@@ -118,15 +118,13 @@ test('tractor loan compares two quotes with a financed fee', async ({ page }) =>
   await expect(page.getByRole('status')).toContainText('Difference in total repayment (B minus A): 240');
 });
 
-test('contact form confirms a valid submission without sending a message', async ({ page }) => {
+test('contact page offers email and explains how to report corrections', async ({ page }) => {
   await page.goto('/policy/contact');
-  await page.getByLabel('Name', { exact: true }).fill('Example reader');
-  await page.getByLabel('Email address').fill('reader@example.com');
-  await page.getByLabel('Topic').selectOption('Tractor specification correction');
-  await page.getByLabel('Message', { exact: true }).fill('Please review the published rating.');
-  await page.getByRole('button', { name: 'Submit message' }).click();
-  await expect(page.getByRole('status')).toContainText('Thank you for completing the form.');
   await expect(page.getByRole('link', { name: 'info@globaltractorguide.com' })).toHaveAttribute('href', 'mailto:info@globaltractorguide.com');
+  await expect(page.locator('main form')).toHaveCount(0);
+  await page.goto('/policy/privacy');
+  await expect(page.getByRole('heading', { name: 'Calculators and email' })).toBeVisible();
+  await expect(page.getByRole('main')).not.toContainText('contact form');
 });
 
 test('matches Deere service guides by PIN and clears results when the input changes', async ({ page }) => {
@@ -235,4 +233,21 @@ test('ownership content surfaces source-scoped Workmaster service figures and re
   await page.goto('/tools/tractor-recall-lookup');
   await expect(page.getByRole('link', { name: /CPSC 24-377/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /CPSC 20-706/ })).toBeVisible();
+});
+
+test('www permanently redirects to the canonical host with path and query intact', async ({ request }) => {
+  const response = await request.get('/models?brand=Kubota&market=US', {
+    headers: { host: 'www.globaltractorguide.com' },
+    maxRedirects: 0,
+  });
+  expect(response.status()).toBe(308);
+  expect(response.headers().location).toBe('https://globaltractorguide.com/models?brand=Kubota&market=US');
+});
+
+test('Kubota ownership pages and the manual directory show document editions', async ({ page }) => {
+  await page.goto('/models/kubota-bx23s');
+  await expect(page.getByRole('heading', { name: 'Buying a BX23S with a backhoe' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /operator manual.*K2992-7121-8/ })).toBeVisible();
+  await page.goto('/manuals');
+  await expect(page.getByRole('link', { name: /LX4020 operator manual.*6F170-6313-2/ })).toHaveCount(2);
 });
