@@ -95,3 +95,11 @@ main > .reading h1,.catalogue h1{font-size:clamp(2.1rem,4.6vw,3.6rem)}
   color: var(--muted);
   font-size: .875rem;
 }
+
+.page-sharing{padding-block:1rem;border-block-end:1px solid var(--line)}
+.page-sharing-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.page-sharing-actions strong{margin-inline-end:.4rem}
+.page-sharing button{background:#fff;color:var(--forest);border:1px solid #617362;border-radius:.35rem;font-size:.9rem;padding:.55rem .75rem}
+.page-sharing button:hover{background:var(--forest);color:#fff}
+.page-sharing label{max-width:36rem}
+.footer-copyright{border-block-start:1px solid var(--line);max-width:none;margin:0;padding-block:.75rem;font-size:.9rem}

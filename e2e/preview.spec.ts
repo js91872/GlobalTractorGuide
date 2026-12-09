@@ -252,3 +252,23 @@ test('Kubota ownership pages and the manual directory show document editions', a
   await page.goto('/manuals');
   await expect(page.getByRole('link', { name: /LX4020 operator manual.*6F170-6313-2/ })).toHaveCount(2);
 });
+
+test('footer shares the canonical page and falls back to a selectable link', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => { throw new DOMException('Permission denied', 'NotAllowedError'); } },
+    });
+  });
+  await page.goto('/models?q=Kubota');
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByText(/© \d{4} Global Tractor Guide/)).toBeVisible();
+  await expect(footer.getByRole('button', { name: 'WhatsApp' })).toBeVisible();
+  await expect(footer.getByRole('button', { name: 'Text message' })).toBeVisible();
+  await footer.getByRole('button', { name: 'More apps' }).click();
+  await expect(footer.getByRole('status')).toContainText('Copy the link');
+  await expect(footer.getByRole('textbox', { name: 'Page link' })).toHaveValue('https://globaltractorguide.com/models');
+  await footer.getByRole('button', { name: 'Copy link' }).click();
+  await expect(footer.getByRole('status')).toContainText('Select and copy');
+});
